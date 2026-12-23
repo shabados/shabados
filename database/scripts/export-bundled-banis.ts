@@ -46,7 +46,8 @@ const listedName = (id: (typeof BUNDLED)[number], name: Record<string, string>) 
     Object.entries(name).map(([script, text]) => {
       const mark = dropped[script]
       if (!mark) return [script, text]
-      if (!text.endsWith(mark)) throw new Error(`${id}: ${script} name "${text}" does not end with "${mark}"`)
+      if (!text.endsWith(mark))
+        throw new Error(`${id}: ${script} name "${text}" does not end with "${mark}"`)
       return [script, text.slice(0, -mark.length)]
     }),
   )
