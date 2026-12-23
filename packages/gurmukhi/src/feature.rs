@@ -440,10 +440,35 @@ pub fn is_moolmantar(input: String) -> bool {
 /// **Not verified beyond bundled content** — extending to the wider corpus needs
 /// the same per-word check repeated against whatever it must additionally cover.
 const HEADING_WORDS: &[&str] = &[
-    "ਛੰਦ", "ਸਵੈਯਾ", "ਸ੍ਵੈਯਾ", "ਸਵੱਯੇ", "ਦੋਹਰਾ", "ਦੋਹਿਰਾ", "ਚੌਪਈ", "ਚਉਪਈ", "ਪਉੜੀ", "ਸਲੋਕ",
-    "ਅਸਟਪਦੀ", "ਅੜਿਲ", "ਸੋਰਠਾ", "ਰਸਾਵਲ", "ਕਬਿਤ", "ਡਖਣਾ", "ਡਖਣੇ", "ਛੰਤ", "ਜਾਪੁ",
-    "ਰਾਗ ਮਾਲਾ", "ਮਹਲਾ", "ਮਃ", "ਤ੍ਵ ਪ੍ਰਸਾਦਿ", "ਬਾਚ", "ਪਾਤਿਸਾਹੀ", "ਵਾਹਿਗੁਰੂ ਜੀ ਕੀ ਫ਼ਤਹ",
-    "ਵਾਹਿਗੁਰੂ ਜੀ ਕੀ ਫਤਹ", "ਰਾਗੁ", "ੴ",
+    "ਛੰਦ",
+    "ਸਵੈਯਾ",
+    "ਸ੍ਵੈਯਾ",
+    "ਸਵੱਯੇ",
+    "ਦੋਹਰਾ",
+    "ਦੋਹਿਰਾ",
+    "ਚੌਪਈ",
+    "ਚਉਪਈ",
+    "ਪਉੜੀ",
+    "ਸਲੋਕ",
+    "ਅਸਟਪਦੀ",
+    "ਅੜਿਲ",
+    "ਸੋਰਠਾ",
+    "ਰਸਾਵਲ",
+    "ਕਬਿਤ",
+    "ਡਖਣਾ",
+    "ਡਖਣੇ",
+    "ਛੰਤ",
+    "ਜਾਪੁ",
+    "ਰਾਗ ਮਾਲਾ",
+    "ਮਹਲਾ",
+    "ਮਃ",
+    "ਤ੍ਵ ਪ੍ਰਸਾਦਿ",
+    "ਬਾਚ",
+    "ਪਾਤਿਸਾਹੀ",
+    "ਵਾਹਿਗੁਰੂ ਜੀ ਕੀ ਫ਼ਤਹ",
+    "ਵਾਹਿਗੁਰੂ ਜੀ ਕੀ ਫਤਹ",
+    "ਰਾਗੁ",
+    "ੴ",
 ];
 
 /// Whole headings an exact word match would be unsafe for — see
@@ -584,15 +609,18 @@ mod heading_tests {
     #[test]
     fn recognises_headings() {
         for line in [
-            "ਬਿਲਾਵਲੁ ਮਹਲਾ ੫ ॥",                        // NEKY
+            "ਬਿਲਾਵਲੁ ਮਹਲਾ ੫ ॥",                          // NEKY
             "ਗਉੜੀ ਕਬੀਰ ਜੀ ਕੀ ਨਾਲਿ ਰਲਾਇ ਲਿਖਿਆ ਮਹਲਾ ੫ ॥", // N0SF — long compound, still one heading
-            "ਦੇਵਗੰਧਾਰੀ ੫ ॥",                             // ends_with_short_numbered_marker, no marker word
+            "ਦੇਵਗੰਧਾਰੀ ੫ ॥", // ends_with_short_numbered_marker, no marker word
             "ਰਾਗੁ ਗੋਂਡ ਬਾਣੀ ਭਗਤਾ ਕੀ ॥ ਕਬੀਰ ਜੀ ਘਰੁ ੧ ॥", // MRU2 — an internal ॥ is not the end
-            "ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ ॥",                        // a short mangal — a heading, not the mool mantar
-            "ੴ ਵਾਹਿਗੁਰੂ ਜੀ ਕੀ ਫਤਹ ॥",                    // BNCP's opening — same shape, same verdict
+            "ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ ॥", // a short mangal — a heading, not the mool mantar
+            "ੴ ਵਾਹਿਗੁਰੂ ਜੀ ਕੀ ਫਤਹ ॥", // BNCP's opening — same shape, same verdict
         ] {
             assert!(is_heading(line.to_string()), "expected a heading: {line}");
-            assert!(!is_moolmantar(line.to_string()), "not the mool mantar: {line}");
+            assert!(
+                !is_moolmantar(line.to_string()),
+                "not the mool mantar: {line}"
+            );
         }
     }
 
@@ -609,14 +637,20 @@ mod heading_tests {
         // check before joining the list. Documenting the gap here rather than
         // asserting something false is the honest form of "not yet."
         for line in ["ਆਸਾ ॥", "ਗਉੜੀ ਕਬੀਰ ਜੀ ॥"] {
-            assert!(!is_heading(line.to_string()), "known false negative: {line}");
+            assert!(
+                !is_heading(line.to_string()),
+                "known false negative: {line}"
+            );
         }
     }
 
     #[test]
     fn the_mool_mantar_is_moolmantar_regardless_of_spelling() {
         for line in [MOOL_MANTAR_WITH_VISHRAAM, MOOL_MANTAR_NO_VISHRAAM] {
-            assert!(is_moolmantar(line.to_string()), "expected the mool mantar: {line}");
+            assert!(
+                is_moolmantar(line.to_string()),
+                "expected the mool mantar: {line}"
+            );
             assert!(has_ikoankar(line.to_string()));
         }
     }
@@ -635,8 +669,12 @@ mod heading_tests {
         // The abbreviated invocation some raag sections open with — 9+2
         // occurrences in the SGGS. Deliberately not is_moolmantar; see its own
         // doc comment for why this is left open rather than decided.
-        for line in ["ੴ ਸਤਿ ਨਾਮੁ ਕਰਤਾ ਪੁਰਖੁ ਗੁਰ ਪ੍ਰਸਾਦਿ ॥", "ੴ ਸਤਿ ਨਾਮੁ ਗੁਰ ਪ੍ਰਸਾਦਿ ॥"] {
-            assert!(!is_moolmantar(line.to_string()), "not (yet) the mool mantar: {line}");
+        for line in ["ੴ ਸਤਿ ਨਾਮੁ ਕਰਤਾ ਪੁਰਖੁ ਗੁਰ ਪ੍ਰਸਾਦਿ ॥", "ੴ ਸਤਿ ਨਾਮੁ ਗੁਰ ਪ੍ਰਸਾਦਿ ॥"]
+        {
+            assert!(
+                !is_moolmantar(line.to_string()),
+                "not (yet) the mool mantar: {line}"
+            );
             assert!(has_ikoankar(line.to_string()));
         }
     }
@@ -658,7 +696,11 @@ mod heading_tests {
 
     #[test]
     fn has_ikoankar_and_is_moolmantar_are_independent() {
-        for line in ["ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ ॥", "ੴ ਵਾਹਿਗੁਰੂ ਜੀ ਕੀ ਫਤਹ ॥", MOOL_MANTAR_WITH_VISHRAAM] {
+        for line in [
+            "ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ ॥",
+            "ੴ ਵਾਹਿਗੁਰੂ ਜੀ ਕੀ ਫਤਹ ॥",
+            MOOL_MANTAR_WITH_VISHRAAM,
+        ] {
             assert!(has_ikoankar(line.to_string()), "expected a mangal: {line}");
         }
         assert!(!is_moolmantar("ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ ॥".to_string()));
@@ -674,8 +716,12 @@ mod heading_tests {
         // does) — an earlier, structure-only version of is_heading called both
         // headings. Neither carries a marker word or a short numbered ending, so
         // the fixed rule correctly excludes them.
-        for line in ["ਅੰਤੁ ਨ ਜਾਪੈ ਪਾਰਾਵਾਰੁ ॥", "ਸਚ ਖੰਡਿ ਵਸੈ ਨਿਰੰਕਾਰੁ ॥"] {
-            assert!(!is_heading(line.to_string()), "should be verse, not a heading: {line}");
+        for line in ["ਅੰਤੁ ਨ ਜਾਪੈ ਪਾਰਾਵਾਰੁ ॥", "ਸਚ ਖੰਡਿ ਵਸੈ ਨਿਰੰਕਾਰੁ ॥"]
+        {
+            assert!(
+                !is_heading(line.to_string()),
+                "should be verse, not a heading: {line}"
+            );
         }
     }
 
@@ -687,8 +733,12 @@ mod heading_tests {
         // single-word divine epithets, one per line. None of these carry a
         // marker word, so the fixed rule correctly excludes them without
         // needing a word-count rule at all.
-        for line in ["ਅਜੂ ॥", "ਅਭੈ ॥", "ਅਲੇਖ ॥", "ਦਿਆਲ ॥", "ਅਕਾਲ ॥"] {
-            assert!(!is_heading(line.to_string()), "single-word verse, not a heading: {line}");
+        for line in ["ਅਜੂ ॥", "ਅਭੈ ॥", "ਅਲੇਖ ॥", "ਦਿਆਲ ॥", "ਅਕਾਲ ॥"]
+        {
+            assert!(
+                !is_heading(line.to_string()),
+                "single-word verse, not a heading: {line}"
+            );
         }
     }
 
