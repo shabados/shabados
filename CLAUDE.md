@@ -27,15 +27,20 @@ avoid asking: propose it. If you are blocked, say exactly what would unblock you
 3. **Look for the pattern.** If this repo already settles the question, apply it.
    If it doesn't, decide by the rules in [how we work](docs/how-we-work.md): build
    what is easy to undo, and hold back only what isn't.
-4. **Prefer what is proven.** Use well-tested libraries and what the platform now
+4. **Get the data model right first.** It shows how well we understand the problem. Give
+   each fact one source of truth, and work out the rest from it rather than storing it
+   again.
+5. **Keep it simple.** Look for the least complex solution that does the job. Where
+   complexity is needed, contain it, so nobody has to understand it to use it.
+6. **Prefer what is proven.** Use well-tested libraries and what the platform now
    does natively, rather than hand-rolling.
-5. **Make it feel right.** Taste and craft are part of the work, not a finish on top.
+7. **Make it feel right.** Taste and craft are part of the work, not a finish on top.
    Be opinionated, sweat the details, and leave out what doesn't earn its place. It
    isn't done when it works; it is done when it feels right and just works.
-6. **Prove it.** Finish with a proof page: screenshots, video for motion, test
-   output, and how far the proof goes. Trust in your work comes from what you show,
-   not what you say.
-7. **Leave it better for the next agent.** If you learned something the next agent
+8. **Prove it.** Finish with a pull request that shows it works: screenshots, video for
+   motion, test output, and how far the proof goes. Trust in your work comes from what
+   you show, not what you say. It is reviewed against [REVIEW.md](REVIEW.md).
+9. **Leave it better for the next agent.** If you learned something the next agent
    needs, write it once, in the doc that owns that area, with the reason beside it.
 
 ## Hard rules
