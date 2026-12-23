@@ -1,6 +1,7 @@
 name: _ci
 
-# Shared reusable CI workflow. Callers: web-ci.yml, library-ci.yml, database-ci.yml.
+# Shared reusable CI workflow. Callers: web-ci.yml, library-ci.yml, database-ci.yml,
+# repo-ci.yml. Each runs `bun run check <area>`, the same command agents run locally.
 # gurmukhi-ci.yml stays standalone (rust toolchain / Swatinem/rust-cache steps don't fit
 # the single `run` shell-commands input below) and presenter-ci.yml stays standalone
 # (npm-self-managed area, not part of the bun workspace).
@@ -53,7 +54,7 @@ jobs:
       - name: Install dependencies
         env:
           SKIP_ARTIFACTS: '1'
-        run: bun install --ignore-scripts
+        run: bun install --frozen-lockfile --ignore-scripts
 
       - name: Run checks
         working-directory: ${{ inputs.working-directory }}

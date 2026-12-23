@@ -10,6 +10,7 @@
     "database"
   ],
   "scripts": {
+    "check": "bun scripts/check.ts",
     "lint": "biome check ./",
     "fix": "biome check --write ./",
     "typecheck": "bun run --filter '*' --if-present typecheck",

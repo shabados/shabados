@@ -77,6 +77,10 @@ build steps and toolchain traps; read them before building an app.
 
 ## Tests
 
+Run `bun run check` before you call something done. It checks what you changed and
+whatever is built on it, and lists anything it could not check on this machine: say so
+in your proof, because a skipped check is not a pass.
+
 Every domain rule gets a test that fails when the rule is broken. Code can be
 refactored by someone who can't see why a line was there; a test can't be ignored the
 same way. Search, navigation and anything about Gurbani's structure get tests against
