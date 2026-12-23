@@ -33,7 +33,7 @@ approval says an agent may.
 1. **Patterns first.** If a doc in this repo already settles the question, the agent
    applies it without asking.
 2. **Easy to undo:** the agent builds the most sensible option and notes the choice
-   on the issue and the proof page.
+   in the pull request.
 3. **Hard to undo:** the agent holds only that part, lays out the options with a
    lean, and keeps building everything else. Nothing waits on us unless it has to.
 4. **A screen with no precedent:** the agent builds two or three coded candidates and
@@ -43,9 +43,37 @@ approval says an agent may.
 would be hard to remove, counts as a hard-to-undo decision. Don't route around a
 library or a schema change just to avoid asking. Propose it.
 
+## Pull requests
+
+Everything lands through a pull request, experiments and docs included, so there is no
+way round the checks. They are small and short-lived. The pull request is the record of
+the change: the proof, the options considered, and why it ended up the way it did.
+
+A second agent reviews it, in its own session, using [REVIEW.md](../REVIEW.md). It
+doesn't see the author's session, because it should judge what the next agent will see:
+the code and the write-up.
+
+The files that changed decide how strict this is, never the author:
+
+| What changed | What it needs |
+| --- | --- |
+| Experiments | The checks, including that nothing we ship depends on them |
+| Ordinary docs | The checks, and a quick review for accuracy |
+| Apps, website, packages | The checks, proof, and a full review |
+| Gurbani text, the schema, the checks, and the rules agents follow (`CLAUDE.md`, `REVIEW.md`, this page) | All of that, and a maintainer |
+
+For the database, and anything else that is hard to undo, agree the approach and the
+data model before building. A review at the end is too late to find out they are wrong.
+
+A review sees one change at a time, and ten sensible changes can still add up to a mess.
+So an agent also goes over the whole codebase regularly, looking for duplication and for
+things to delete.
+
+*Being set up: the reviewer, and GitHub enforcing these rules.*
+
 ## Proof
 
-Every finished change ends with a proof page:
+Every pull request shows that it works:
 
 - what was built, and the decisions made along the way;
 - screenshots for anything visible, video for anything that moves, and frame-timing
@@ -65,7 +93,8 @@ knows where to file.
 | Place | What lives there |
 | --- | --- |
 | This repo | Code, the database, docs, direction, how we work, each product's north star |
-| GitHub issues (this repo) | All work: its status, its session link, its proof |
+| GitHub issues (this repo) | All work: what is wanted, its status, its session link |
+| Pull requests (this repo) | Each change: its proof, the options considered, its review |
 | The digest | A read of the issues: what needs us, what shipped, what came in |
 | Slack | Conversation, voice clips, quick ideas, and our shared to-do canvas |
 | A private `hq` repo | What we want remembered but not public: fundraising, 501(c)(3) admin, call notes, unannounced plans |
@@ -107,11 +136,12 @@ was asked for.
 ## What an agent does without asking
 
 Everything else, inside the rules written in this repo. That includes merging its own
-work once the proof passes, and shipping the weekly app release.
+work once the checks and the review pass, and shipping the weekly app release.
 
 ## Releases
 
-- **Trunk-based development.** Work lands on `main`.
+- **Trunk-based development.** Work lands on `main` in small pull requests. There are no
+  long-lived branches.
 - **Packages published to a registry** (`database`, `packages/sant-lipi`, and
   `packages/gurmukhi` once release-please can read its version) use release-please. Its
   release PRs merge without a person.
