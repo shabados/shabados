@@ -26,9 +26,19 @@ type Step = { name: string; run: () => Promise<unknown> }
 const parallel: Step[] = [
   { name: 'lint', run: () => $`bun run lint`.quiet() },
   { name: 'types', run: () => $`bunx tsc --noEmit`.quiet() },
-  { name: 'collections:validate', run: () => $`bun scripts/validate-collections.ts`.quiet() },
-  { name: 'collections:check', run: () => $`bun scripts/check-collections.ts`.quiet() },
+  {
+    name: 'collections:validate',
+    run: () => $`bun scripts/validate-collections.ts`.quiet(),
+  },
+  {
+    name: 'collections:check',
+    run: () => $`bun scripts/check-collections.ts`.quiet(),
+  },
 ]
+
+/** The build must be byte-identical from the same commit, so --full builds it twice. */
+const artifactHash = async () =>
+  new Bun.CryptoHasher('sha256').update(await Bun.file('dist/master.sqlite').bytes()).digest('hex')
 
 const started = performance.now()
 let failed = false
@@ -49,7 +59,11 @@ for (const [index, result] of results.entries()) {
 if (!failed && full) {
   try {
     await $`bun scripts/build-database.ts`.quiet()
-    consola.success('database:build')
+    const first = await artifactHash()
+    await $`bun scripts/build-database.ts`.quiet()
+    if ((await artifactHash()) !== first)
+      throw new Error('Two builds of the same commit gave different databases')
+    consola.success('database:build, identical twice')
   } catch (error) {
     failed = true
     consola.error('database:build')

@@ -4,17 +4,21 @@ on:
   pull_request:
     paths:
       - 'projects/library/**'
+      - 'scripts/**'
       - 'package.json'
       - 'biome.json'
       - 'mise.toml'
+      - 'bun.lock'
       - '.github/workflows/library-ci.yml'
   push:
     branches: [main]
     paths:
       - 'projects/library/**'
+      - 'scripts/**'
       - 'package.json'
       - 'biome.json'
       - 'mise.toml'
+      - 'bun.lock'
       - '.github/workflows/library-ci.yml'
 
 jobs:
@@ -22,12 +26,4 @@ jobs:
     name: Typecheck, build
     uses: ./.github/workflows/_ci.yml
     with:
-      working-directory: projects/library
-      run: |
-        # library has no top-level "lint" script today (electron-vite app; nothing to guard here)
-
-        # Typecheck (typecheck:node + typecheck:web)
-        bun run --if-present typecheck
-
-        # Build (electron-vite build)
-        bun run --if-present build
+      run: bun run check library --strict
