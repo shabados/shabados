@@ -1,5 +1,9 @@
 # Architecture decision records
 
+> These ADRs were written before [how we work](../../how-we-work.md). Until each is
+> reviewed with the maintainers it is raw material, not a constraint: see
+> [Existing material](../../how-we-work.md#existing-material).
+
 Why things are the way they are. Authoritative: do not silently contradict an ADR
 — if one looks wrong, propose a replacement rather than working around it. Only
 build against **Accepted**; writing code that assumes an answer is how an

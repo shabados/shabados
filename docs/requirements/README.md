@@ -1,5 +1,9 @@
 # Requirements
 
+> These requirements were written before [how we work](../how-we-work.md). Until
+> they are reviewed with the maintainers they are raw material, not a constraint:
+> see [Existing material](../how-we-work.md#existing-material).
+
 **Source of truth for what the app must do.** Everything else — message shapes,
 schemas, class names, module layout, which language a component is written in — is
 implementation derived from here and free to change without changing this.

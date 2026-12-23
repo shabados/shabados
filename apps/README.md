@@ -4,8 +4,7 @@
 keep the App Store and Play listings alive, and this file said they must not be grown
 into the real apps. That no longer holds
 ([ADR-0014](../docs/architecture/decisions/0014-one-app-three-shells.md)) — one app
-across three shells, and **mobile ships first**
-([docs/plan.md](../docs/plan.md#step-1-in-detail--mobile)).
+across three shells, and **mobile ships first**.
 
 So logic added here is no longer a liability to be minimised, and `packages/gurmukhi`
 belongs in them rather than being kept out.

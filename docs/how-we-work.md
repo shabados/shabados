@@ -1,0 +1,144 @@
+# How we work
+
+Agents do the work. The two maintainers, Harjot and Bhajneet, spend their time on
+judgement and taste. This page is how that works: for people deciding whether to
+trust it, and for agents doing the work.
+
+## Why
+
+We want Shabad OS to keep moving when life is busy, without either of us giving up
+our evenings and weekends to do it.
+
+Writing code is no longer the slow part. Agents can write it, test it and record
+proof that it works. What is still scarce is our time: deciding what is worth doing,
+and checking that it is right. So agents do the work, and nothing is designed in a
+way that needs more of our attention than it must.
+
+## Units of work
+
+There are two kinds of work, and the difference is whether "done" can be written
+down today.
+
+- **Issue.** Its done-check can be written now. An agent can pick it up and finish
+  it.
+- **Pitch.** It needs judgement first: what to build, or whether to build it at all.
+  It comes with a prototype or sketch. Once it is shaped, it splits into Issues.
+
+Every unit moves through **New → Shaping → Ready → Building → Shipped**, or ends as
+**Dropped**. Only a maintainer marks something Ready, except where a standing
+approval says an agent may.
+
+## When an agent meets a decision
+
+1. **Patterns first.** If a doc in this repo already settles the question, the agent
+   applies it without asking.
+2. **Easy to undo:** the agent builds the most sensible option and notes the choice
+   on the issue and the proof page.
+3. **Hard to undo:** the agent holds only that part, lays out the options with a
+   lean, and keeps building everything else. Nothing waits on us unless it has to.
+4. **A screen with no precedent:** the agent builds two or three coded candidates and
+   we pick. The reason for the pick goes into the design system.
+
+**Use proven libraries rather than hand-rolling.** Only a major dependency, one that
+would be hard to remove, counts as a hard-to-undo decision. Don't route around a
+library or a schema change just to avoid asking. Propose it.
+
+## Proof
+
+Every finished change ends with a proof page:
+
+- what was built, and the decisions made along the way;
+- screenshots for anything visible, video for anything that moves, and frame-timing
+  numbers where smoothness matters;
+- the output of the done-check and the tests;
+- how far the proof goes: said, pointed at, walked through, ran, or reproduced;
+- follow-ups.
+
+The aim is that a maintainer can trust a change without installing a build to check
+it by hand.
+
+## Where things live
+
+Each kind of thing has one home, so nobody wonders where to look, and an agent always
+knows where to file.
+
+| Place | What lives there |
+| --- | --- |
+| This repo | Code, the database, docs, direction, how we work, each product's north star |
+| GitHub issues (this repo) | All work: its status, its session link, its proof |
+| The digest | A read of the issues: what needs us, what shipped, what came in |
+| Slack | Conversation, voice clips, quick ideas, and our shared to-do canvas |
+| A private `hq` repo | What we want remembered but not public: fundraising, 501(c)(3) admin, call notes, unannounced plans |
+| [shabados.com](https://www.shabados.com/) | The public story and the thinking behind Shabad OS |
+| The docs site | Guides for app users and for developers using our data |
+
+**GitHub is the source of truth for work.** Maintainers don't have to live in it: the
+agent brings what matters to them in Slack and the digest.
+
+## Requests from outside
+
+Requests from outside are signals, not specs. When someone opens an issue, the agent:
+
+1. labels the product and checks for duplicates;
+2. asks the reporter for anything missing;
+3. tags whoever owns that area;
+4. writes down what was asked, the need underneath it, related requests, and a
+   wider way to meet that need, which may be quite different from what was asked;
+5. puts it in the digest.
+
+A maintainer decides whether it becomes a Pitch or an Issue. We don't just add what
+was asked for.
+
+## What stays with the maintainers
+
+- **Direction.** What Shabad OS is for, and what each product is for and will not do.
+- **Saying yes to bigger work.** A Pitch goes ahead only when one of us says so.
+- **Taste, in the end.** Agents bring taste and craft to everything they make. We pick
+  between candidates where there is no pattern yet, and say when something doesn't
+  feel right.
+- **Gurbani.** The accuracy of scripture, translations and transliterations goes
+  through the database's citation-backed review, never an agent.
+- **The database's shape.** Harjot has the final say on schema. Principles about how
+  Gurbani is structured need both maintainers.
+- **Anything public.** Posts and announcements wait for a maintainer's tap at first.
+  We widen that as trust builds.
+- **Removing a feature.** An agent may propose it; only we decide.
+
+## What an agent does without asking
+
+Everything else, inside the rules written in this repo. That includes merging its own
+work once the proof passes, and shipping the weekly app release.
+
+## Releases
+
+- **Trunk-based development.** Work lands on `main`.
+- **Packages published to a registry** (`database`, `packages/sant-lipi`, and
+  `packages/gurmukhi` once release-please can read its version) use release-please. Its
+  release PRs merge without a person.
+- **Apps ship on a weekly train**, with a switch to ship sooner. Each change leaves
+  material for the release notes as it lands. At train time, one editorial pass looks
+  at the whole release: it picks the lead, pairs what belongs together, and leaves
+  things out. The what's-new ships inside the app and can be refreshed online.
+
+## The agent in Slack and iMessage
+
+- **When it speaks:** when tagged, when someone replies to it, and on anything posted
+  in the notes channel.
+- **Where:** in the thread. It reacts to show it is on something, then sends one
+  message with the result.
+- **What it keeps:** only what it is addressed in. It always says where it filed
+  something, so a wrong call is fixed in one reply. A correction becomes a written
+  rule.
+- **Unprompted:** nothing, except scheduled digests.
+
+## Existing material
+
+The requirements in `docs/requirements/`, the ADRs in
+`docs/architecture/decisions/`, `docs/interaction.md`, `docs/parity.md` and
+`docs/presenter-capabilities.md` were written before this way of working. Product is
+being thought through again from scratch, and these are reviewed with the
+maintainers.
+
+Until then they are raw material, not constraints. Respect what has shipped. Don't
+treat an open question in them as a reason to stop. When you build against one of
+them, or contrary to it, say so on the issue.

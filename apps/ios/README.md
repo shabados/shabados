@@ -3,8 +3,8 @@
 **This is the platform app.** It began 2026-09-01 as a store-retention scaffold —
 just enough to keep the App Store listing current while the real app was designed.
 **Superseded 2026-09-04**: one app across three shells, mobile ships first
-([ADR-0014](../../docs/architecture/decisions/0014-one-app-three-shells.md),
-[plan.md](../../docs/plan.md#step-1-in-detail--mobile)). Logic added here is no
+([ADR-0014](../../docs/architecture/decisions/0014-one-app-three-shells.md)).
+Logic added here is no
 longer a liability to be minimised, and `packages/gurmukhi` belongs in it rather
 than being kept out.
 
@@ -175,7 +175,7 @@ see [`apps/README.md`](../README.md#packagesgurmukhi-in-the-apps) for the
 
 ## Scope
 
-**Step 1** ([plan.md](../../docs/plan.md#step-1-in-detail--mobile)) is: the reader
+**Step 1** is: the reader
 in Classic, Saral, and Reader modes; the full Variorum; zoom, ratio, weight; tabs
 and journeys; the Library; bookmarks, tracking, and goals; the Tracker.
 Search, Presenter mode, presets, the year in review, and anything networked are out

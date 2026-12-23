@@ -5,7 +5,7 @@
 first, shell by shell, so an agent can tell in one table whether a requirement is
 built anywhere, everywhere, or nowhere — without reading each app's source to find
 out. It says what exists in code today, checked against that code. **Not a target
-list** — `docs/plan.md` is that, and a requirement with no ✅ yet is not a bug.
+list** — [direction](direction.md) and the issues say what comes next, and a requirement with no ✅ yet is not a bug.
 
 **Update the row in the same commit that ships or changes it.** A stale ✅ is worse
 than a missing one — it tells the next agent a thing works when it does not, and
@@ -23,8 +23,7 @@ Legend: ✅ built · — not started · 🚧 partial (say what's missing in the 
 | [Journeys sidebar, Controls, Library](requirements/reading-shell.md) | — | — | — |
 
 **Web** means the shell [ADR-0014](architecture/decisions/0014-one-app-three-shells.md)
-describes — Windows Store, Flatpak, browser — which hasn't started
-([plan.md](plan.md) Phase 2). The existing `apps/web` is v2 and is out of scope here
+describes — Windows Store, Flatpak, browser — which hasn't started. The existing `apps/web` is v2 and is out of scope here
 until it's replaced.
 
 **Kotlin's reader is a separate implementation, not a port of Swift's** — the two

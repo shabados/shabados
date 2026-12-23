@@ -3,8 +3,8 @@
 **This is the platform app.** It began 2026-09-01/02 as a store-retention
 scaffold — just enough to keep the Play listing current while the real app was
 designed. **Superseded 2026-09-04**: one app across three shells, mobile ships
-first ([ADR-0014](../../docs/architecture/decisions/0014-one-app-three-shells.md),
-[plan.md](../../docs/plan.md#step-1-in-detail--mobile)). Logic added here is no
+first ([ADR-0014](../../docs/architecture/decisions/0014-one-app-three-shells.md)).
+Logic added here is no
 longer a liability to be minimised.
 
 See [`apps/README.md`](../README.md) for what both platforms share and how it is
