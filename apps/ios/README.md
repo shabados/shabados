@@ -1,8 +1,8 @@
 # Shabad OS for iOS
 
 What both apps share is in [apps/README.md](../README.md). Before changing how the reader,
-the shell or the bar behaves, read that part of [FINDINGS.md](FINDINGS.md): much of what
-looks odd in the code is there because the obvious way failed on a device.
+the shell or the bar behaves, look at that part of [FINDINGS.md](FINDINGS.md) for what has
+been tried. It is guidance, so check it.
 
 ```
 ./apps/build.sh ios --run          # build, boot a Simulator, install, launch

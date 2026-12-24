@@ -3,8 +3,11 @@
 Things the code can't tell you: what was tried and failed, what was measured on a device,
 and how to check it still holds. Read the part you are about to change.
 
-**The code and its comments say how it works now.** If this page disagrees, they are
-right: fix this page in the same change. Add to it when you learn something.
+**This is guidance at best, not a set of rules.** Each note is what someone saw at the
+time, on one device and one version, and some will be wrong or out of date, however firmly
+they are worded. Use them as leads: try it again before you rely on one, and don't let one
+stop you from a better way. The code says how it works now. When you find a note is wrong,
+fix or delete it in the same change.
 
 ## Pinch
 

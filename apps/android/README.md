@@ -1,9 +1,8 @@
 # Shabad OS for Android
 
 What both apps share is in [apps/README.md](../README.md). Before changing how the reader,
-the shell or its gestures behave, or any version in the build, read that part of
-[FINDINGS.md](FINDINGS.md): much of what looks odd in the code is there because the
-obvious way failed on a device.
+the shell or its gestures behave, or any version in the build, look at that part of
+[FINDINGS.md](FINDINGS.md) for what has been tried. It is guidance, so check it.
 
 ```
 ./apps/build.sh android --run                        # build, install, launch
