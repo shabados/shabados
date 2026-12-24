@@ -4,7 +4,9 @@ import { $ } from 'bun'
 
 import { AREAS, areasFor, planFor } from './areas'
 
-const areas = (...files: string[]) => areasFor(files).areas
+/** Without the guards, which run for nearly every change. */
+const areas = (...files: string[]) =>
+  areasFor(files).areas.filter((name) => !AREAS[name]!.guard)
 
 test('an app change checks only that app', () => {
   expect(areas('apps/ios/ShabadOS/Reader.swift')).toEqual(['ios'])
@@ -51,10 +53,9 @@ test('prose needs no checks, but the design tables are data', () => {
 })
 
 test('a file no check covers is named, not passed over', () => {
-  expect(areasFor(['apps/presenter/app/index.js'])).toEqual({
-    areas: [],
-    uncovered: ['apps/presenter/app/index.js'],
-  })
+  expect(areasFor(['apps/presenter/app/index.js']).uncovered).toEqual([
+    'apps/presenter/app/index.js',
+  ])
 })
 
 test('every path and area named here exists', () => {
@@ -97,10 +98,19 @@ test('a change to the checks themselves, or the toolchain, runs what depends on 
     'scripts/check.ts',
     '.github/workflows/checks.yml',
   ])
-    expect(areas(file)).toEqual(Object.keys(AREAS))
+    expect(areasFor([file]).areas).toEqual(Object.keys(AREAS))
   for (const file of ['mise.toml', 'package.json', 'bun.lock'])
     expect(areas(file)).toEqual(
       expect.arrayContaining(['gurmukhi', 'web', 'database']),
     )
   expect(areas('mise.toml')).toContain('design')
+})
+
+test('any change to what we ship, or to an experiment, checks that the two stay apart', () => {
+  for (const file of [
+    'apps/presenter/app/index.js',
+    'packages/sant-lipi/package.json',
+    'experiments/reader/main.ts',
+  ])
+    expect(areasFor([file]).areas, file).toContain('experiments')
 })

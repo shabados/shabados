@@ -60,6 +60,7 @@ reason gets bent the first time it is inconvenient.
 | `packages/sant-lipi`, `packages/sant-lipi-flex` | The Gurmukhi fonts |
 | `database` | The corpus of Sikh scripture and Panthic texts, and its schema |
 | `projects/library` | A desktop tool for the database's review of scanned pages |
+| `experiments` | Spikes and prototypes. Nothing we ship depends on them |
 | `docs/` | Direction, how we work, and the product material under review |
 
 Building the apps: [`apps/README.md`](apps/README.md). Contributing to the database:
