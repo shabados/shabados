@@ -49,7 +49,7 @@ Everything lands through a pull request, experiments and docs included, so there
 way round the checks. They are small and short-lived. The pull request is the record of
 the change: the proof, the options considered, and why it ended up the way it did.
 
-A second agent reviews it, in its own session, using [REVIEW.md](../REVIEW.md). It
+A second agent, Sojhi, reviews it in its own session, using [REVIEW.md](../REVIEW.md). It
 doesn't see the author's session, because it should judge what the next agent will see:
 the code and the write-up.
 
@@ -69,7 +69,8 @@ A review sees one change at a time, and ten sensible changes can still add up to
 So an agent also goes over the whole codebase regularly, looking for duplication and for
 things to delete.
 
-*Being set up: the reviewer, and GitHub enforcing these rules.*
+*Being set up: Sojhi's reviews are on trial and block nothing, and GitHub doesn't
+enforce these rules yet.*
 
 ## Proof
 
@@ -150,7 +151,9 @@ work once the checks and the review pass, and shipping the weekly app release.
   at the whole release: it picks the lead, pairs what belongs together, and leaves
   things out. The what's-new ships inside the app and can be refreshed online.
 
-## The agent in Slack and iMessage
+## Sojhi in Slack and iMessage
+
+Sojhi is the name our agent goes by wherever people meet it.
 
 - **When it speaks:** when tagged, when someone replies to it, and on anything posted
   in the notes channel.
