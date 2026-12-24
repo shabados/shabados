@@ -83,7 +83,6 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
-      pull-requests: write
     steps:
       - uses: actions/checkout@v6
         with:
@@ -96,5 +95,6 @@ jobs:
           install_args: bun
       - run: bun scripts/review.ts post
         env:
-          GH_TOKEN: ${{ github.token }}
+          # Sojhi's own account, so reviews carry its name. Claude never runs in this job.
+          GH_TOKEN: ${{ secrets.GH_BOT_TOKEN }}
           REVIEW: ${{ needs.read.outputs.review }}

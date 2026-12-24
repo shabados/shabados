@@ -79,11 +79,11 @@ const BLOCKS = 'Sojhi would request changes'
 /** Reviews that found something blocking. At this many, REVIEW.md says to stop. */
 const MAX_BLOCKED = 3
 
-type User = { login: string }
+type User = { id: number; login: string }
 type Posted = { body: string; commit_id: string; user: User }
 
-/** The account the reviews are posted from. */
-const REVIEWER = 'github-actions[bot]'
+/** Sojhi's GitHub account (shabados-bot when this was written). An id, because names change. */
+export const SOJHI = 37676389
 
 /**
  * Where the reviewing has got to, worked out from the reviews already on the pull request.
@@ -91,7 +91,7 @@ const REVIEWER = 'github-actions[bot]'
  */
 export const progressFrom = (reviews: Posted[], head: string) => {
   const ours = reviews.filter(
-    ({ body, user }) => user?.login === REVIEWER && body.includes(MARKER),
+    ({ body, user }) => user?.id === SOJHI && body.includes(MARKER),
   )
   const last = ours.at(-1)
   const blocked = ours.filter(({ body }) => body.includes(BLOCKS)).length
@@ -112,7 +112,7 @@ const TRUSTED = ['OWNER', 'MEMBER', 'COLLABORATOR']
 export const trustedComments = (comments: Comment[]) =>
   comments.filter(
     ({ user, author_association }) =>
-      user.login === REVIEWER || TRUSTED.includes(author_association),
+      user.id === SOJHI || TRUSTED.includes(author_association),
   )
 
 /** What Claude reads, inside the checkout because it can't read anywhere else. */

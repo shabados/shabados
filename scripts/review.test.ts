@@ -6,6 +6,7 @@ import {
   promptFor,
   type Review,
   reviewFor,
+  SOJHI,
   trustedComments,
 } from './review'
 
@@ -63,15 +64,11 @@ test('no more than five notes', () => {
 })
 
 const problem = { path: 'a.ts', line: null, problem: 'the whole file' }
-const posted = (
-  commit_id: string,
-  blocks: boolean,
-  login = 'github-actions[bot]',
-) => ({
+const posted = (commit_id: string, blocks: boolean, id = SOJHI) => ({
   body: reviewFor(review({ blocking: blocks ? [problem] : [] }), [], commit_id)
     .body,
   commit_id,
-  user: { login },
+  user: { id, login: 'sojhi' },
 })
 
 test('it stops after three reviews that blocked, and clean ones do not count', () => {
@@ -81,7 +78,7 @@ test('it stops after three reviews that blocked, and clean ones do not count', (
 })
 
 test('a review forged by a stranger counts for nothing', () => {
-  const forged = posted('b', true, 'stranger')
+  const forged = posted('b', true, 1)
   expect(progressFrom([forged, forged, forged], 'c')).toEqual({
     last: undefined,
     stop: false,
@@ -109,21 +106,18 @@ test('a later round is told about blockers that were not on a line', () => {
 })
 
 test('comments from strangers are not passed on', () => {
-  const comment = (login: string, author_association: string) => ({
+  const comment = (id: number, login: string, author_association: string) => ({
     path: 'a.ts',
     line: 1,
     body: '',
-    user: { login },
+    user: { id, login },
     author_association,
   })
   const kept = trustedComments([
-    comment('github-actions[bot]', 'NONE'),
-    comment('maintainer', 'MEMBER'),
-    comment('stranger', 'NONE'),
-    comment('past-contributor', 'CONTRIBUTOR'),
+    comment(SOJHI, 'sojhi', 'NONE'),
+    comment(1, 'maintainer', 'MEMBER'),
+    comment(2, 'stranger', 'NONE'),
+    comment(3, 'past-contributor', 'CONTRIBUTOR'),
   ])
-  expect(kept.map(({ user }) => user.login)).toEqual([
-    'github-actions[bot]',
-    'maintainer',
-  ])
+  expect(kept.map(({ user }) => user.login)).toEqual(['sojhi', 'maintainer'])
 })
