@@ -192,4 +192,4 @@ maintainers.
 
 Until then they are raw material, not constraints. Respect what has shipped. Don't
 treat an open question in them as a reason to stop. When you build against one of
-them, or contrary to it, say so on the issue.
+them, or contrary to it, say so in the pull request.

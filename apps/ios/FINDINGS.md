@@ -1,34 +1,26 @@
 # iOS: what we found out the hard way
 
 Things the code can't tell you: what was tried and failed, what was measured on a device,
-and how to check it still holds. Read the part you are about to change. Add to it when
-you learn something, and take out what stops being true.
+and how to check it still holds. Read the part you are about to change.
+
+**The code and its comments say how it works now.** If this page disagrees, they are
+right: fix this page in the same change. Add to it when you learn something.
 
 ## Pinch
 
-**Pinch-to-zoom, reworked and verified on iPhone and iPad (2026-10-10).** The font
-size changes live, in 1/6pt steps, at sensitivity 0.75 (the text grows about 1.68×
-when the fingers spread to twice their distance). The row under the fingers is
-highlighted, and is put back where it was **once, when the fingers lift**. A pinch
-that starts between rows anchors to the one nearer the middle of the screen.
+The text resizes live, in 1/6pt steps, at sensitivity 0.75 (it grows about 1.68× when the
+fingers spread to twice their distance), and the row under the fingers stays put on every
+frame. How is in the comment on `pinchBegan` in `BaniReaderView.swift`. Three ways that
+didn't work, all judged on a device:
 
-**Do not correct the scroll position during the pinch.** It used to be corrected on
-every step, and at large sizes the reader jittered badly: each step re-wrapped lines
-and the lazy list re-estimated the heights of rows off screen, so every correction
-was computed from guesses and the position bounced. Removing the per-step
-correction removed the jitter entirely. Previewing by drawing the reader scaled
-(`scaleEffect`) and applying the size on release was also tried: no jitter, but the
-size change was too hard to judge while pinching. The reasoning is also in the doc
-comment on `pinchToZoom`.
-
-**Known limitation:** the row's return on release is accurate to within **one line
-height**, because `scrollTo(_:anchor:)` aligns a row's own anchor with the viewport's
-and cannot express "40% into this row at 25% down the screen". Exact positioning
-needs iOS 18's `ScrollPosition` with offsets — available at this app's deployment
-target (26.0, [interaction.md](../../docs/interaction.md#platform-targets)) but not
-yet used. Proposed: after release, read the anchor row's frame and
-`ScrollPosition.scrollTo(y:)` the offset that puts its focal point back under the
-fingers.
+- **Correcting the scroll position after each step**, with `ScrollViewProxy.scrollTo` at
+  the fingers' height, jittered badly at large sizes: each step re-wrapped lines and the
+  lazy list re-estimated the rows off screen, so every correction was computed from
+  guesses.
+- **Correcting once, when the fingers lift**, stopped the jitter, but the row drifted
+  during the pinch and jumped back after it.
+- **Drawing the reader scaled** (`scaleEffect`) and applying the size on release didn't
+  jitter, but it was too hard to judge what the size would become.
 
 ## Rotation
 
@@ -36,8 +28,8 @@ fingers.
 with at least 40% of its Gurmukhi showing below the bar. Only the Gurmukhi counts,
 because transliterations make rows longer or shorter. The reader records it on
 every scroll while the width is unchanged, and after a width change puts it back
-with `scrollTo(_:anchor: .top)`, the call a tap uses (`holdOrRestore` and `topLine`
-in `BaniReaderView.swift`). It lands with its row's top just below the bar, so a
+with `scrollTo(_:anchor: .top)` (`holdOrRestore` and `topLine` in
+`BaniReaderView.swift`). It lands with its row's top just below the bar, so a
 part-way offset is not kept.
 
 - **Why by hand.** Left alone, a rotation kept whatever SwiftUI anchored to, and
@@ -68,7 +60,7 @@ size, with and without pronunciations:
 ## Tapping a line
 
 **A tap scrolls to an offset, not to the tapped row's id.** The reader binds a
-`ScrollPosition` and calls `scrollTo(y:)`, animated with `.smooth` over 0.5s
+`ScrollPosition` and calls `scrollTo(y:)`, animated with `.smooth` over 0.6s
 (`tapLine` in `BaniReaderView.swift`).
 
 - **Why not an id.** An animated scroll to an id leaves the scroll view holding
@@ -80,7 +72,7 @@ size, with and without pronunciations:
   content height. An unanimated scroll to the id does not do this, but a second,
   unanimated scroll after the animated one does not clear it.
 - **The offset.** The tapped row's top in the reader's space, plus `contentOffset.y`,
-  plus `contentInsets.top`. `scrollTo(y:)` measures from below the bar and
+  plus `contentInsets.top`, less a little so the highlight clears the bar. `scrollTo(y:)` measures from below the bar and
   `contentOffset` does not: without the inset the line landed 113pt short in
   portrait. The row is on screen, so its frame is measured, not estimated.
 - **Not `UIScrollView.setContentOffset`**, which also did not snap back: the
@@ -263,6 +255,6 @@ with the popover attached outside the item.
 
 ## Saved settings
 
-Reader font size, pauses, pronunciations and ratio are saved on both platforms under the
-same keys: `pauses`, `pronDevanagari`, `pronLatin`, `ratio`. What was last read is
+The reader's settings are saved on both platforms under the same keys: `fontSize`,
+`weight`, `ratio`, `pauses`, `pronDevanagari` and `pronLatin`. What was last read is
 `lastReadId`, `lastReadAt` and `lastReadLine`.

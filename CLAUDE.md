@@ -56,7 +56,8 @@ future. If one seems to block good work, propose a change; don't work around it.
   this repo states the rule, ask. A plausible wrong rule gets built on and is far
   worse than an open question. This is one of the few places you stop and ask.
 - **The database builds the same every time.** The same commit gives a byte-identical
-  file, so no timestamps or unordered iteration in the build. The checks build it twice.
+  file, so no timestamps, autoincrement IDs or unordered
+  iteration in the build. The checks build it twice.
 - **Pin versions**, through the committed lockfiles and toolchain files. The checks
   install from them as they are.
 - **No secrets in commits.**
@@ -69,11 +70,11 @@ future. If one seems to block good work, propose a change; don't work around it.
 The requirements, ADRs and platform notes in `docs/` were written before this way of
 working, and product is being thought through again from scratch. Treat them as raw
 material, not constraints: respect what has shipped, use what helps, and don't stop
-for their open questions. When you build against one of them, or contrary to it, say
-so on the issue.
+for their open questions. When you build against one of them, or contrary to it, say so
+in the pull request.
 
-What we learned building the apps is current. Read [apps/README.md](apps/README.md)
-before working on one, and its `FINDINGS.md` before changing how it behaves.
+Before working on a mobile app, read [apps/README.md](apps/README.md). Before changing how
+one behaves, read its `FINDINGS.md` for what has already been tried.
 
 ## Tests
 

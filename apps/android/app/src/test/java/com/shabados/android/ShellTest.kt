@@ -10,9 +10,8 @@ import org.junit.Test
  * The reading shell's rules (Shell.kt): the journey's idle boundary, the Journeys
  * sidebar's open and close, its drag, the default screen's pills, and tap-to-scroll.
  *
- * What this cannot check: the drawing, and that the Compose wiring calls these (a
- * Compose UI test is a dependency not yet taken, README.md#tests). Those are checked
- * on a device.
+ * What this cannot check: the drawing, which is checked on a device. `GestureMatrixTest`
+ * covers the Compose wiring that calls these.
  */
 class ShellTest {
   private class FakeStore(var value: LastRead? = null) : LastReadStore {

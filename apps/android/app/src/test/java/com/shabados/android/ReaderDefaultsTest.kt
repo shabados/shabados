@@ -10,7 +10,7 @@ import org.junit.Test
  * unwritten [ReaderControls] value falls back to, on every launch until it is set.
  *
  * What this cannot check: that a changed setting survives a relaunch. That is
- * SharedPreferences, checked by hand (README.md#tests).
+ * SharedPreferences, checked by hand.
  */
 class ReaderDefaultsTest {
   @Test fun `pauses are on by default`() {
