@@ -1,0 +1,94 @@
+name: Checks
+
+# The checks for whatever changed, chosen by the map in scripts/areas.ts, the same one
+# `bun run check` uses. "Ready" is the only check the rule on main requires: which jobs run
+# differs for every change, so no other one could be.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      gurmukhi: ${{ steps.plan.outputs.gurmukhi }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: |
+            scripts
+            package.json
+            mise.toml
+          sparse-checkout-cone-mode: false
+      - uses: jdx/mise-action@v4
+        with:
+          install_args: bun
+      - id: plan
+        run: bun scripts/check.ts --plan
+        env:
+          SINCE: ${{ github.event.pull_request.base.sha || github.event.before }}
+
+  check:
+    name: ${{ matrix.area }}
+    needs: plan
+    if: needs.plan.outputs.matrix != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      # database/collections is 600MB, so only the areas that read it check it out.
+      - uses: actions/checkout@v6
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            ${{ matrix.corpus && '/database/collections' || '!/database/collections' }}
+          sparse-checkout-cone-mode: false
+      - uses: jdx/mise-action@v4
+      # --ignore-scripts: projects/library's postinstall (electron-builder install-app-deps)
+      # fails under hoisting until its electron pin is fixed. The checks don't need it.
+      - run: bun install --frozen-lockfile --ignore-scripts
+        env:
+          SKIP_ARTIFACTS: '1'
+      - run: bun run check ${{ matrix.area }} --strict
+
+  gurmukhi:
+    name: gurmukhi
+    needs: plan
+    if: needs.plan.outputs.gurmukhi == 'true'
+    uses: ./.github/workflows/gurmukhi-ci.yml
+
+  # Skipped is fine for a job the plan left out, but only if the plan itself worked.
+  ready:
+    name: Ready
+    needs: [plan, check, gurmukhi]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "plan: $PLAN, checks: $CHECK, gurmukhi: $GURMUKHI"
+          [ "$PLAN" = success ]
+          [ "$CHECK" = success ] || [ "$CHECK" = skipped ]
+          [ "$GURMUKHI" = success ] || [ "$GURMUKHI" = skipped ]
+        env:
+          PLAN: ${{ needs.plan.result }}
+          CHECK: ${{ needs.check.result }}
+          GURMUKHI: ${{ needs.gurmukhi.result }}

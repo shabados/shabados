@@ -5,6 +5,9 @@
  *   bun scripts/review.ts prepare   what to ask, and the shape of the answer
  *   bun scripts/review.ts post      put the answer on the pull request
  *
+ * It works in turns. The author finishes everything first, code and replies, then requests
+ * a review, and Sojhi takes in the whole turn at once: the change, and what was said.
+ *
  * Claude gets no commands at all. `prepare` writes what it needs to files, it reads them
  * and returns data, and `post` runs in a separate job.
  */
@@ -13,10 +16,12 @@ import { appendFile, mkdir } from 'node:fs/promises'
 import { $ } from 'bun'
 
 type Finding = { path: string; line: number | null; problem: string }
+type Settling = { id: string; settled: boolean; reply: string }
 
 export type Review = {
   purpose: string
   assessment: string
+  threads: Settling[]
   blocking: Finding[]
   notes: string[]
   hardToUndo: string
@@ -25,7 +30,14 @@ export type Review = {
 export const SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['purpose', 'assessment', 'blocking', 'notes', 'hardToUndo'],
+  required: [
+    'purpose',
+    'assessment',
+    'threads',
+    'blocking',
+    'notes',
+    'hardToUndo',
+  ],
   properties: {
     purpose: {
       type: 'string',
@@ -36,10 +48,32 @@ export const SCHEMA = {
       description:
         'The change as a whole: approach, data model, simplicity, fit. Under 120 words.',
     },
+    threads: {
+      type: 'array',
+      description:
+        'One entry for each open thread you were given. Empty if you were given none.',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['id', 'settled', 'reply'],
+        properties: {
+          id: { type: 'string', description: 'The thread id, as given.' },
+          settled: {
+            type: 'boolean',
+            description: 'Fixed, or answered with a good reason.',
+          },
+          reply: {
+            type: 'string',
+            description:
+              'What to say back. Needed if not settled. Empty if nothing to add.',
+          },
+        },
+      },
+    },
     blocking: {
       type: 'array',
       description:
-        'Problems that must be fixed or answered before merging. Empty if there are none.',
+        'New problems that must be fixed or answered before merging. Empty if there are none.',
       items: {
         type: 'object',
         additionalProperties: false,
@@ -73,14 +107,19 @@ export const SCHEMA = {
   },
 }
 
-const MARKER = '<!-- agent-review -->'
-const BLOCKS = 'Sojhi would request changes'
+const marker = (blocks: boolean) =>
+  `<!-- sojhi: ${blocks ? 'blocks' : 'clear'} -->`
 
 /** Reviews that found something blocking. At this many, REVIEW.md says to stop. */
 const MAX_BLOCKED = 3
 
 type User = { id: number; login: string }
-type Posted = { body: string; commit_id: string; user: User }
+type Posted = {
+  body: string
+  commit_id: string
+  submitted_at: string
+  user: User
+}
 
 /** Sojhi's GitHub account. An id, because names change. */
 export const SOJHI = 37676389
@@ -89,31 +128,43 @@ export const SOJHI = 37676389
  * Where the reviewing has got to, worked out from the reviews already on the pull request.
  * Anyone can post a review on a public repo, so the marker alone proves nothing.
  */
-export const progressFrom = (reviews: Posted[], head: string) => {
+export const progressFrom = (reviews: Posted[]) => {
   const ours = reviews.filter(
-    ({ body, user }) => user?.id === SOJHI && body.includes(MARKER),
+    ({ body, user }) =>
+      user?.id === SOJHI &&
+      (body.includes(marker(true)) || body.includes(marker(false))),
   )
-  const last = ours.at(-1)
-  const blocked = ours.filter(({ body }) => body.includes(BLOCKS)).length
-  return { last, stop: blocked >= MAX_BLOCKED, done: last?.commit_id === head }
+  const blocked = ours.filter(({ body }) => body.includes(marker(true))).length
+  return { last: ours.at(-1), stop: blocked >= MAX_BLOCKED }
 }
 
-type Comment = {
-  path: string
-  line: number | null
-  body: string
-  user: User
-  author_association: string
-}
+type Comment = { body: string; user: User; author_association: string }
 
 const TRUSTED = ['OWNER', 'MEMBER', 'COLLABORATOR']
 
-/** Only the reviewer and people with a role in the repo are passed on. */
-export const trustedComments = (comments: Comment[]) =>
+/** Only Sojhi and people with a role in the repo are passed on. Anyone can comment. */
+export const trusted = (comments: Comment[]) =>
   comments.filter(
     ({ user, author_association }) =>
-      user.id === SOJHI || TRUSTED.includes(author_association),
+      user?.id === SOJHI || TRUSTED.includes(author_association),
   )
+
+export type Thread = {
+  id: string
+  path: string
+  line: number | null
+  resolvedBy: number | null
+  comments: Comment[]
+}
+
+/** Threads Sojhi started and hasn't settled itself. Someone else resolving one doesn't settle it. */
+export const openThreads = (threads: Thread[]) =>
+  threads
+    .filter(
+      ({ comments, resolvedBy }) =>
+        comments[0]?.user?.id === SOJHI && resolvedBy !== SOJHI,
+    )
+    .map((thread) => ({ ...thread, comments: trusted(thread.comments) }))
 
 /** What Claude reads, inside the checkout because it can't read anywhere else. */
 const FILES = {
@@ -126,25 +177,39 @@ type Ask = {
   repo: string
   pr: string
   author: string
-  last?: { review: Posted; comments: Comment[] }
+  last?: { review: Posted; threads: Thread[]; conversation: Comment[] }
 }
+
+const said = (comments: Comment[]) =>
+  comments.map(({ user, body }) => `${user.login}: ${body}`).join('\n\n')
 
 export const promptFor = ({ repo, pr, author, last }: Ask) => {
   const scope = last
-    ? `You have reviewed this before, at commit ${last.review.commit_id}. Look only at what changed since:
-${FILES.since}. The whole change is in ${FILES.change} if you need it.
+    ? `You have reviewed this before, at commit ${last.review.commit_id}. The author has now finished a turn and
+asked you to look again. What changed since is in ${FILES.since}, which is empty if they only replied.
+The whole change is in ${FILES.change}.
 
-First settle each earlier blocker, from the summary and from the line comments. One that is neither fixed
-nor answered with a good reason still blocks, so list it again, even though its lines haven't changed.
-Otherwise raise nothing about lines that haven't changed since.
+Take in the turn as a whole before you judge any part of it: the new code, the replies in every thread, and
+the conversation. Then:
+
+- Settle each open thread below. It is settled if the problem is fixed, or answered with a good reason: being
+  talked round by a good argument is fine. If it isn't settled, reply with what is still missing. Don't
+  repeat it under blocking.
+- Do the same for blockers in your earlier review that had no line. If one still isn't settled, list it
+  under blocking again.
+- Otherwise raise nothing about lines that haven't changed since.
 
 <earlier-review>
 ${last.review.body}
 </earlier-review>
 
-<earlier-line-comments>
-${last.comments.map(({ path, line, user, body }) => `${path}:${line ?? '?'} (${user.login}) ${body}`).join('\n\n')}
-</earlier-line-comments>`
+<open-threads>
+${last.threads.map(({ id, path, line, comments }) => `[thread ${id}] ${path}:${line ?? '?'}\n${said(comments)}`).join('\n\n---\n\n')}
+</open-threads>
+
+<conversation-since>
+${said(last.conversation)}
+</conversation-since>`
     : `This is the first review. The whole change is in ${FILES.change}.`
 
   return `Review pull request ${pr} in ${repo}. The new version is checked out here. You did not write it.
@@ -187,12 +252,22 @@ export const commentableLines = (patch = '') => {
 
 type ChangedFile = { filename: string; patch?: string }
 
-/** One GitHub review: the whole change in the body, and problems on their lines. */
-export const reviewFor = (
-  review: Review,
-  files: ChangedFile[],
-  commit: string,
-) => {
+type Post = {
+  review: Review
+  files: ChangedFile[]
+  commit: string
+  threads: Thread[]
+  ownWork: boolean
+}
+
+/** One GitHub review: the whole change in the body, and new problems on their lines. */
+export const reviewFor = ({
+  review,
+  files,
+  commit,
+  threads,
+  ownWork,
+}: Post) => {
   const shown = new Map(
     files.map(({ filename, patch }) => [filename, commentableLines(patch)]),
   )
@@ -202,28 +277,36 @@ export const reviewFor = (
 
   const placed = review.blocking.filter(onLine)
   const elsewhere = review.blocking.filter((finding) => !onLine(finding))
-  const count = review.blocking.length
+  // A thread Claude passed over is not settled.
+  const settled = new Set(
+    review.threads.filter((thread) => thread.settled).map(({ id }) => id),
+  )
+  const stillOpen = threads.filter(({ id }) => !settled.has(id)).length
+  const count = review.blocking.length + stillOpen
+  const blocks = count > 0
 
   const body = [
-    MARKER,
-    count
-      ? `**${BLOCKS}: ${count} ${count === 1 ? 'thing blocks' : 'things block'}.** ${review.purpose}`
-      : `**Sojhi would approve: nothing blocks.** ${review.purpose}`,
+    marker(blocks),
+    blocks
+      ? `**${count} ${count === 1 ? 'thing blocks' : 'things block'}**${stillOpen ? `, ${stillOpen} of them from before` : ''}. ${review.purpose}`
+      : `**Nothing blocks.** ${review.purpose}`,
     review.assessment,
     elsewhere.length &&
-      `**Also blocking** (no line to reply on, so fix or answer these in the pull request description)\n${elsewhere.map(({ path, line, problem }) => `- \`${path}${line ? `:${line}` : ''}\` ${problem}`).join('\n')}`,
+      `**Also blocking** (no line to reply on, so answer in a comment here)\n${elsewhere.map(({ path, line, problem }) => `- \`${path}${line ? `:${line}` : ''}\` ${problem}`).join('\n')}`,
     review.notes.length &&
       `**Not blocking**\n${review.notes
         .slice(0, 5)
         .map((note) => `- ${note}`)
         .join('\n')}`,
     review.hardToUndo && `**Hard to undo:** ${review.hardToUndo}`,
-    '<sub>Sojhi is the Shabad OS agent. On trial: this review does not block merging yet. It follows REVIEW.md.</sub>',
+    blocks &&
+      '<sub>Finish everything first, code and replies, then request my review again.</sub>',
   ]
 
   return {
     commit_id: commit,
-    event: 'COMMENT',
+    // GitHub refuses a verdict on your own pull request.
+    event: ownWork ? 'COMMENT' : blocks ? 'REQUEST_CHANGES' : 'APPROVE',
     body: body.filter(Boolean).join('\n\n'),
     comments: placed.map(({ path, line, problem }) => ({
       path,
@@ -289,25 +372,60 @@ const writeFiles = async (base: string, last?: Posted) => {
   )
 }
 
-const prepare = async () => {
-  const [repo, pr, base, head] = [
-    env('REPO'),
-    env('PR'),
-    env('BASE'),
-    env('HEAD'),
-  ]
-  const { last, stop, done } = progressFrom(
-    await pages<Posted>(`repos/${repo}/pulls/${pr}/reviews`),
-    head,
-  )
-  if (done) {
-    console.log('::notice::This commit has already been reviewed.')
-    return output({ run: 'false' })
+const THREADS = `query($owner: String!, $name: String!, $pr: Int!, $endCursor: String) {
+  repository(owner: $owner, name: $name) { pullRequest(number: $pr) {
+    reviewThreads(first: 50, after: $endCursor) {
+      pageInfo { hasNextPage endCursor }
+      nodes {
+        id path line resolvedBy { databaseId }
+        comments(first: 50) { nodes { body authorAssociation author { login ... on User { databaseId } } } }
+      }
+    }
+  } }
+}`
+
+type RawThread = {
+  id: string
+  path: string
+  line: number | null
+  resolvedBy: { databaseId: number } | null
+  comments: {
+    nodes: {
+      body: string
+      authorAssociation: string
+      author: { login: string; databaseId?: number } | null
+    }[]
   }
-  // A failed check, so that stopping can't be mistaken for passing.
+}
+
+const fetchThreads = async (repo: string, pr: string): Promise<Thread[]> => {
+  const [owner, name] = repo.split('/')
+  const nodes = '.data.repository.pullRequest.reviewThreads.nodes[]'
+  const found =
+    await $`gh api graphql --paginate -f query=${THREADS} -f owner=${owner} -f name=${name} -F pr=${pr} --jq ${nodes}`.text()
+  return found
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => JSON.parse(line) as RawThread)
+    .map(({ resolvedBy, comments, ...thread }) => ({
+      ...thread,
+      resolvedBy: resolvedBy?.databaseId ?? null,
+      comments: comments.nodes.map(({ body, authorAssociation, author }) => ({
+        body,
+        author_association: authorAssociation,
+        user: { id: author?.databaseId ?? 0, login: author?.login ?? 'ghost' },
+      })),
+    }))
+}
+
+const prepare = async () => {
+  const [repo, pr, base] = [env('REPO'), env('PR'), env('BASE')]
+  const { last, stop } = progressFrom(
+    await pages<Posted>(`repos/${repo}/pulls/${pr}/reviews`),
+  )
   if (stop)
     throw new Error(
-      `Still not settled after ${MAX_BLOCKED} reviews. Rethink the approach, or ask a maintainer.`,
+      `Still not settled after ${MAX_BLOCKED} reviews. Open a new pull request with a different approach, or ask a maintainer.`,
     )
 
   // After a force push the old commit may be gone. Then the whole change is reviewed again.
@@ -317,29 +435,53 @@ const prepare = async () => {
       .exitCode === 0
   const review = reachable ? last : undefined
   await writeFiles(base, review)
-  const comments = review
-    ? trustedComments(
-        await pages<Comment>(`repos/${repo}/pulls/${pr}/comments`),
-      )
-    : []
   await output({
-    run: 'true',
     prompt: promptFor({
       repo,
       pr,
       author: await authorSays(repo, pr),
-      last: review && { review, comments },
+      last: review && {
+        review,
+        threads: openThreads(await fetchThreads(repo, pr)),
+        conversation: trusted(
+          await pages<Comment>(
+            `repos/${repo}/issues/${pr}/comments?since=${review.submitted_at}`,
+          ),
+        ),
+      },
     }),
     schema: JSON.stringify(SCHEMA),
   })
 }
 
+const REPLY = `mutation($id: ID!, $body: String!) {
+  addPullRequestReviewThreadReply(input: { pullRequestReviewThreadId: $id, body: $body }) { clientMutationId }
+}`
+const RESOLVE = `mutation($id: ID!) { resolveReviewThread(input: { threadId: $id }) { clientMutationId } }`
+
 const post = async () => {
   const [repo, pr, commit] = [env('REPO'), env('PR'), env('HEAD')]
-  const files = await pages<ChangedFile>(`repos/${repo}/pulls/${pr}/files`)
-  const payload = reviewFor(JSON.parse(env('REVIEW')) as Review, files, commit)
+  const review = JSON.parse(env('REVIEW')) as Review
+  const threads = openThreads(await fetchThreads(repo, pr))
+
+  // Only threads that are really open: the ids come from Claude.
+  for (const { id } of threads) {
+    const answer = review.threads.find((thread) => thread.id === id)
+    if (answer?.reply)
+      await $`gh api graphql -f query=${REPLY} -f id=${id} -f body=${answer.reply}`.quiet()
+    if (answer?.settled)
+      await $`gh api graphql -f query=${RESOLVE} -f id=${id}`.quiet()
+  }
+
+  const payload = reviewFor({
+    review,
+    files: await pages<ChangedFile>(`repos/${repo}/pulls/${pr}/files`),
+    commit,
+    threads,
+    ownWork: env('AUTHOR_ID') === String(SOJHI),
+  })
   await $`gh api repos/${repo}/pulls/${pr}/reviews --input - < ${new Response(JSON.stringify(payload))}`.quiet()
-  console.log(payload.body)
+  console.log(`${payload.event}\n${payload.body}`)
 }
 
 if (import.meta.main) {

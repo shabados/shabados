@@ -3,7 +3,7 @@ import { $ } from 'bun'
 import consola from 'consola'
 
 /**
- * Runs what `.github/workflows/database-ci.yml` runs. CI only fires on a pull
+ * What `bun run check database` runs, here and on GitHub. CI only fires on a pull
  * request or a push to main, so on a long-lived branch this is the gate.
  *
  *   bun run ci        lint, types, validate, structural checks, tests

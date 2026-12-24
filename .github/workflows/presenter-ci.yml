@@ -1,6 +1,6 @@
 name: CI (presenter)
 
-# Standalone (not routed through _ci.yml): npm-self-managed area, deliberately not part of the bun workspace.
+# Standalone (not part of checks.yml): npm-self-managed area, deliberately not part of the bun workspace.
 
 on:
   pull_request:

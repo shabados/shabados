@@ -8,24 +8,30 @@
  *   --strict   fail when an area cannot run here, instead of listing it. GitHub uses
  *              this: there, a check that did not run must not look like one that passed.
  *
+ *   --plan     run nothing, and tell checks.yml which areas to run. SINCE is the commit to
+ *              compare with.
+ *
  * It never leaves changes behind: a generated file that is out of date is reported and
  * put back as it was.
  */
+import { appendFile } from 'node:fs/promises'
 import { $ } from 'bun'
 
-import { AREAS, areasFor, type Generated, type Step } from './areas'
+import { AREAS, areasFor, type Generated, planFor, type Step } from './areas'
 
 process.chdir(`${import.meta.dir}/..`)
 
 const args = process.argv.slice(2)
 const strict = args.includes('--strict')
 const all = args.includes('--all')
+const plan = args.includes('--plan')
 const named = args.filter((arg) => !arg.startsWith('--'))
 
 const unknown = [
   ...named.filter((name) => !(name in AREAS)),
   ...args.filter(
-    (arg) => arg.startsWith('--') && !['--strict', '--all'].includes(arg),
+    (arg) =>
+      arg.startsWith('--') && !['--strict', '--all', '--plan'].includes(arg),
   ),
 ]
 if (unknown.length) {
@@ -38,7 +44,9 @@ if (unknown.length) {
 const lines = (text: string) => text.split('\n').filter(Boolean)
 
 const changedFiles = async () => {
-  const base = (await $`git merge-base origin/main HEAD`.text()).trim()
+  const base = (
+    await $`git merge-base ${process.env.SINCE || 'origin/main'} HEAD`.text()
+  ).trim()
   // --no-renames lists a moved file under its old path too, so the area it left is checked.
   const tracked =
     await $`git -c core.quotePath=false diff --name-only --no-renames ${base}`.text()
@@ -130,6 +138,18 @@ const picked =
   all || named.length
     ? { areas: all ? Object.keys(AREAS) : named, uncovered: [] }
     : areasFor(await changedFiles())
+
+if (plan) {
+  const { matrix, gurmukhi, notYet } = planFor(picked.areas)
+  if (notYet.length)
+    console.log(`::warning::Not checked on GitHub yet: ${notYet.join(', ')}`)
+  await appendFile(
+    process.env.GITHUB_OUTPUT!,
+    `matrix=${JSON.stringify(matrix)}\ngurmukhi=${gurmukhi}\n`,
+  )
+  console.log(`Areas: ${picked.areas.join(', ') || 'none'}`)
+  process.exit(0)
+}
 
 console.log(
   picked.areas.length

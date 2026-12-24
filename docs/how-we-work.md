@@ -60,7 +60,7 @@ The files that changed decide how strict this is, never the author:
 | Experiments | The checks, including that nothing we ship depends on them |
 | Ordinary docs | The checks, and a quick review for accuracy |
 | Apps, website, packages | The checks, proof, and a full review |
-| Gurbani text, the schema, the checks, and the rules agents follow (`CLAUDE.md`, `REVIEW.md`, this page) | All of that, and a maintainer |
+| Gurbani text, the schema, the checks, and the rules agents follow (`CLAUDE.md`, `REVIEW.md`, this page) | All of that, and a maintainer's yes |
 
 For the database, and anything else that is hard to undo, agree the approach and the
 data model before building. A review at the end is too late to find out they are wrong.
@@ -69,8 +69,26 @@ A review sees one change at a time, and ten sensible changes can still add up to
 So an agent also goes over the whole codebase regularly, looking for duplication and for
 things to delete.
 
-*Being set up: Sojhi's reviews are on trial and block nothing, and GitHub doesn't
-enforce these rules yet.*
+### Taking turns with Sojhi
+
+The author and Sojhi take turns, so each sees the other's work whole instead of piece by
+piece. Only a request starts Sojhi. Pushing and replying don't.
+
+1. Finish the work, open the pull request, then ask:
+   `gh pr edit <number> --add-reviewer sojhi`.
+2. Sojhi leaves one review. It approves, or requests changes.
+3. Deal with all of it before asking again: push the fixes, reply in the threads, and do
+   any of the optional work that is worth doing. Disagreeing is fine, with a reason.
+   Leave Sojhi's threads for it to resolve.
+4. Ask again, the same way. Sojhi replies in its threads and settles them.
+5. When Sojhi has approved and you are happy, merge it. An approval covers the code it
+   saw, so after more commits, ask again.
+
+Where the table asks for a maintainer's yes, ask in your session and wait for it. GitHub
+can't check this one: agents work through our accounts, so it can't tell us apart.
+
+*Not on yet: the rule on `main` that refuses a merge without the Ready check and Sojhi's
+approval.*
 
 ## Proof
 
