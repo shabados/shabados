@@ -63,22 +63,33 @@ test('no more than five notes', () => {
 })
 
 const problem = { path: 'a.ts', line: null, problem: 'the whole file' }
-const posted = (commit_id: string, blocks: boolean) => ({
+const posted = (
+  commit_id: string,
+  blocks: boolean,
+  login = 'github-actions[bot]',
+) => ({
   body: reviewFor(review({ blocking: blocks ? [problem] : [] }), [], commit_id)
     .body,
   commit_id,
+  user: { login },
 })
 
 test('it stops after three reviews that blocked, and clean ones do not count', () => {
-  const person = { body: 'Sojhi would request changes', commit_id: 'zzz' }
-  const twice = [
-    posted('a', true),
-    posted('b', false),
-    posted('c', true),
-    person,
-  ]
+  const twice = [posted('a', true), posted('b', false), posted('c', true)]
   expect(progressFrom(twice, 'd').stop).toBe(false)
   expect(progressFrom([...twice, posted('d', true)], 'e').stop).toBe(true)
+})
+
+test('a review forged by a stranger counts for nothing', () => {
+  const forged = posted('b', true, 'stranger')
+  expect(progressFrom([forged, forged, forged], 'c')).toEqual({
+    last: undefined,
+    stop: false,
+    done: false,
+  })
+  expect(progressFrom([posted('a', true), forged], 'c').last?.commit_id).toBe(
+    'a',
+  )
 })
 
 test('a commit is reviewed once', () => {
@@ -87,14 +98,14 @@ test('a commit is reviewed once', () => {
 })
 
 test('a later round is told about blockers that were not on a line', () => {
-  const ask = { repo: 'o/r', pr: '1', base: 'base', author: 'why' }
+  const ask = { repo: 'o/r', pr: '1', author: 'why' }
   const later = promptFor({
     ...ask,
     last: { review: posted('aaa', true), comments: [] },
   })
-  expect(later).toContain('git diff aaa HEAD')
+  expect(later).toContain('since-last-review.diff')
   expect(later).toContain('`a.ts` the whole file')
-  expect(promptFor(ask)).toContain('git diff base...HEAD')
+  expect(promptFor(ask)).not.toContain('since-last-review.diff')
 })
 
 test('comments from strangers are not passed on', () => {
