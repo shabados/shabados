@@ -402,7 +402,7 @@ struct BaniReaderView: View {
   /// `@State` only to keep one instance for the view's lifetime.
   @State private var latestScroll = LatestScroll()
 
-  /// Bound only so `tapLine` can scroll to an offset; see its doc comment.
+  /// Bound so `tapLine` can scroll to an offset and a pinch can hold its row; see its doc comment.
   @State private var scrollPosition = ScrollPosition(idType: String.self)
 
   /// The size the reader draws at. Kept within the zoom range here rather than

@@ -199,8 +199,8 @@ measures and draws.
   after any change to what `onCreate` or the first composition does.
 - **Transient state stays plain `remember`**: the pinch anchor and its highlight,
   the live pinch size, and
-  the slide's position. Whether the sidebar or Controls is open is in `ShellState`, so it
-  survives rotation.
+  the slide's position. Whether the sidebar is open is in `ShellState`, and whether Controls
+  is (`controlsShown`) is saved, so both survive rotation.
 - **The open bani, scroll position and expanded continuations last for recreation
   only, not launches.** A cold launch opens the default screen, and each bani opens
   with its continuations collapsed.
