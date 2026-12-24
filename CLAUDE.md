@@ -74,7 +74,8 @@ for their open questions. When you build against one of them, or contrary to it,
 in the pull request.
 
 Before working on a mobile app, read [apps/README.md](apps/README.md). Before changing how
-one behaves, read its `FINDINGS.md` for what has already been tried.
+one behaves, look in its `FINDINGS.md` for what has been tried. It is guidance at best:
+test a note before you rely on it.
 
 ## Tests
 
