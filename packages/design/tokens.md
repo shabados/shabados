@@ -120,7 +120,7 @@ high-contrast schemes, dynamic colour and a Roboto Flex font.
 
 **The markers themselves are always stripped**, whether or not pause colouring is on
 — they are editorial notation, not scripture
-([display-controls.md](../docs/requirements/display-controls.md#pauses)).
+([display-controls.md](../../docs/requirements/display-controls.md#pauses)).
 
 **These were the last display colours defined only in `global.css`.** Moving them here
 is what lets a pause render the same in the apps as on the web.
@@ -177,7 +177,7 @@ disabled rather than subordinate.
 reads lighter than Gurmukhi does — different scripts, different apparent weight.
 
 **`weightMin`, `weightMax` and `weightDefault` are the reader's Weight control**
-([display-controls.md](../docs/requirements/display-controls.md#weight)). It sets
+([display-controls.md](../../docs/requirements/display-controls.md#weight)). It sets
 the Gurmukhi line's weight; `weightPrimary`, `weightLatin` and `weightSecondary`
 then give each field's distance from it, so at the default every reader line is
 drawn 50 lighter than the table above. Interface text uses the table as it is.
@@ -186,7 +186,7 @@ drawn 50 lighter than the table above. Interface text uses the table as it is.
 
 `ratioDefault` is the secondary-field size as a fraction of the Gurmukhi size — the
 `Ratio` control's starting point, within its 0.4–1.0 range
-([display-controls.md](../docs/requirements/display-controls.md#ratio)).
+([display-controls.md](../../docs/requirements/display-controls.md#ratio)).
 
 `lineHeightRatio` is the total line box as a multiple of the font size. It is stored
 as a ratio, not an absolute, so it holds at every zoom. 1.6 matches the web app's
@@ -216,7 +216,7 @@ one step down: a grouped list's own section header on iOS (Subheadline), and 0.8
 Body on Android (2026-10-22).
 
 **The default screen is sized from the Body size too**
-([reading-shell.md](../docs/requirements/reading-shell.md#the-default-screen)):
+([reading-shell.md](../../docs/requirements/reading-shell.md#the-default-screen)):
 the pills at the interface Gurmukhi size, `uiGurmukhiRatio` × Body, as Journeys'
 rows are, and the greeting at `greetingRatio` × that size (2026-10-22; first set at
 3.2 and 1.6 × Body, which put them at three and one and a half times anything else in
@@ -251,7 +251,7 @@ tablet; folded, a phone.
 ## Starting size
 
 The reader's size the first time the app opens
-([display-controls.md](../docs/requirements/display-controls.md#starting-size)).
+([display-controls.md](../../docs/requirements/display-controls.md#starting-size)).
 
 **On a phone: `startingSizeFactor` × the system's Body text size, rounded to the
 nearest even number, kept within `minSize`–`phoneMaxSize`.** Even, so it sat on the

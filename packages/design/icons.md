@@ -44,7 +44,7 @@ coverage alone, so its colour is irrelevant — verified on iPhone in light and 
 mode, 2026-10-11. The generator emits these as `LucideIcon`, not a `String`, and
 they are drawn with `Image(lucide:)` — `Image(systemName:)` will not accept one,
 because given an asset name it draws nothing. The generator **warns** when an
-imageset is missing; the release steps in `apps/ios/README.md` check for that
+imageset is missing; the `release-ios` skill checks for that
 warning before archiving.
 
 Pin the version and record each copy here. To add one, fetch

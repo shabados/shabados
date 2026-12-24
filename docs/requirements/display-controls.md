@@ -15,7 +15,7 @@ comfortable size for Japji Sahib must not have to set it again for the next shab
 or tomorrow. This is a settled expectation from v2 and from the web app. **Both
 mobile apps persist reader font size, pauses, pronunciations and ratio** (Android
 since 2026-10-14 for size, 2026-10-15 for the rest;
-[apps/README.md](../../apps/README.md#state-of-play)).
+[the keys](../../apps/ios/FINDINGS.md#saved-settings)).
 
 **Controls are per-device**, matching the display config in
 [ADR-0002](../architecture/decisions/0002-view-modes-and-overlay-endpoints.md).

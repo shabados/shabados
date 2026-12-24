@@ -1,12 +1,9 @@
 # Requirements
 
-> These requirements were written before [how we work](../how-we-work.md). Until
-> they are reviewed with the maintainers they are raw material, not a constraint:
-> see [Existing material](../how-we-work.md#existing-material).
-
-**Source of truth for what the app must do.** Everything else — message shapes,
-schemas, class names, module layout, which language a component is written in — is
-implementation derived from here and free to change without changing this.
+What the app should do, as thought through before [how we work](../how-we-work.md).
+**Raw material until we review it together:** use what helps, and don't stop for its open
+questions ([more](../how-we-work.md#existing-material)). Where the apps already do what a
+page says, treat that as shipped behaviour and keep it.
 
 | Document | Covers |
 | --- | --- |

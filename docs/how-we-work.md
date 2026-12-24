@@ -60,7 +60,7 @@ The files that changed decide how strict this is, never the author:
 | [Experiments](../experiments/README.md) | The checks, including that nothing we ship depends on them, and a quick look |
 | Ordinary docs | The checks, and a quick review for accuracy |
 | Apps, website, packages | The checks, proof, and a full review |
-| Gurbani text, the schema, the checks, and the rules agents follow (`CLAUDE.md`, `REVIEW.md`, this page) | All of that, and a maintainer's yes |
+| Gurbani text, the schema, the checks, and the rules agents follow (`CLAUDE.md`, `REVIEW.md`, `.claude/`, this page) | All of that, and a maintainer's yes |
 
 For the database, and anything else that is hard to undo, agree the approach and the
 data model before building. A review at the end is too late to find out they are wrong.

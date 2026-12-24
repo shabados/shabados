@@ -1,17 +1,12 @@
 # Architecture decision records
 
-> These ADRs were written before [how we work](../../how-we-work.md). Until each is
-> reviewed with the maintainers it is raw material, not a constraint: see
-> [Existing material](../../how-we-work.md#existing-material).
+Why things are the way they are, as decided before [how we work](../../how-we-work.md).
+**Raw material until we review each one together:** read the reasons before you go another
+way, and say in the pull request when you do
+([more](../../how-we-work.md#existing-material)).
 
-Why things are the way they are. Authoritative: do not silently contradict an ADR
-— if one looks wrong, propose a replacement rather than working around it. Only
-build against **Accepted**; writing code that assumes an answer is how an
-undecided question becomes decided by whoever implemented first.
-
-Statuses: **Needs discussion** (question framed, options laid out, nothing decided
-— may carry a *Leaning*, which is not a recommendation) · **Proposed** (a specific
-decision recommended, awaiting sign-off) · **Accepted** (build against it).
+The status is where each stood when it was written: **Needs discussion** (options laid
+out, nothing decided) · **Proposed** (one recommended) · **Accepted** (agreed at the time).
 
 | # | Decision | Status | In one line |
 | --- | --- | --- | --- |

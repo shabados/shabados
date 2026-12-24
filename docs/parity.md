@@ -7,9 +7,9 @@ built anywhere, everywhere, or nowhere — without reading each app's source to 
 out. It says what exists in code today, checked against that code. **Not a target
 list** — [direction](direction.md) and the issues say what comes next, and a requirement with no ✅ yet is not a bug.
 
-**Update the row in the same commit that ships or changes it.** A stale ✅ is worse
+**Update the row in the same pull request that ships or changes it.** A stale ✅ is worse
 than a missing one — it tells the next agent a thing works when it does not, and
-nothing else catches that lie.
+nothing else catches that.
 
 Legend: ✅ built · — not started · 🚧 partial (say what's missing in the row)
 
@@ -20,7 +20,17 @@ Legend: ✅ built · — not started · 🚧 partial (say what's missing in the 
 | [Heading / colophon / mool mantar typography](requirements/display-controls.md#titles) | ✅ | ✅ | — |
 | [Keep-reading continuation](requirements/library.md#continuation-not-configuration) | ✅ | ✅ | — |
 | [Tap a line: scroll + highlight](requirements/display-controls.md#tap-a-line) | ✅ | ✅ | — |
-| [Journeys sidebar, Controls, Library](requirements/reading-shell.md) | — | — | — |
+| [Opens to the viewer, with a default screen](requirements/reading-shell.md#the-default-screen) | ✅ | ✅ | — |
+| [Continue reading](requirements/reading-shell.md#how-long-continue-reading-is-offered) | 🚧 not sehaj paath's two weeks | 🚧 not sehaj paath's two weeks | — |
+| [A journey ends after 15 idle minutes](requirements/journeys.md#journeys) | ✅ | ✅ | — |
+| [Journeys sidebar](requirements/reading-shell.md#four-surfaces-one-of-them-always-visible) | 🚧 a Nitnem list stands in for journeys | 🚧 a Nitnem list stands in for journeys | — |
+| [Controls](requirements/reading-shell.md#controls) and [Settings](requirements/reading-shell.md#settings) | ✅ | ✅ | — |
+| [The bar follows the scroll](requirements/reading-shell.md#the-bars-follow-the-scroll) | 🚧 from iOS 27; before that it stays | ✅ | — |
+| [The screen stays awake while reading](requirements/reading-shell.md#the-screen-stays-awake-while-content-is-read) | ✅ | ✅ | — |
+| [Library](requirements/library.md) | — | — | — |
+
+**Still to decide:** whether Android's icons should follow the text size, as iOS's Lucide
+icons do. Android's norm is that they don't.
 
 **Web** means the shell [ADR-0014](architecture/decisions/0014-one-app-three-shells.md)
 describes — Windows Store, Flatpak, browser — which hasn't started. The existing `apps/web` is v2 and is out of scope here
