@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/shabados/shabados/compare/library-v0.2.0...library-v0.3.0) (2026-12-24)
+
+
+### Features
+
+* import lines collection from data ([d811fc2](https://github.com/shabados/shabados/commit/d811fc209ab6f78533060b5cb559b9a7a2769fe2))
+
 ## [0.2.0](https://github.com/shabados/shabados/compare/library-v0.1.0...library-v0.2.0) (2026-07-19)
 
 
