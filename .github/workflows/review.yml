@@ -55,7 +55,7 @@ jobs:
       # needs a maintainer's yes.
       - uses: actions/checkout@v6
         with:
-          ref: ${{ github.event.pull_request.head.sha }} # TESTING
+          ref: ${{ github.event.pull_request.base.sha }}
           path: .sojhi
           sparse-checkout: scripts
 
@@ -94,7 +94,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ${{ github.event.pull_request.head.sha }} # TESTING
+          ref: ${{ github.event.pull_request.base.sha }}
           sparse-checkout: |
             scripts
             mise.toml
