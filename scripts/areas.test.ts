@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { existsSync } from 'node:fs'
 
-import { AREAS, areasFor } from './areas'
+import { AREAS, areasFor, planFor } from './areas'
 
 const areas = (...files: string[]) => areasFor(files).areas
 
@@ -61,4 +61,15 @@ test('every path and area named here exists', () => {
       expect(existsSync(`${import.meta.dir}/../${path}`), path).toBe(true)
     for (const used of uses) expect(Object.keys(AREAS)).toContain(used)
   }
+})
+
+test('on GitHub, areas it cannot check yet are named rather than run', () => {
+  expect(planFor(['web', 'database', 'gurmukhi', 'ios'])).toEqual({
+    matrix: [
+      { area: 'web', corpus: false },
+      { area: 'database', corpus: true },
+    ],
+    gurmukhi: true,
+    notYet: ['ios'],
+  })
 })

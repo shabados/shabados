@@ -56,6 +56,10 @@ Leave one review, with a verdict and two kinds of comment:
 
 The verdict is **Request changes** if anything blocks, and **Approve** if not.
 
+You are asked again once the author has finished a turn. Read all of it before judging any
+of it: the new code, and every reply. Then settle each thread you started, or say what is
+still missing. A good argument settles a problem as well as a fix does.
+
 For a finding to count:
 
 - Give the file and line, and say what goes wrong for whom.
@@ -63,5 +67,5 @@ For a finding to count:
 - If it is one case of a pattern, say so once, so every case gets fixed.
 - Leave style to the linters. Skip generated files and lockfiles.
 
-After the first review, look only at what changed since. If it isn't settled after two
+After the first review, look only at what changed since. If it isn't settled after two more
 rounds, stop: the author rethinks the approach, or a maintainer decides.

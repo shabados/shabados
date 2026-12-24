@@ -1,18 +1,18 @@
 name: Sojhi
 
-# Sojhi, our agent, reviews every pull request against REVIEW.md. On trial: it comments and
-# blocks nothing. It runs on the Claude subscription behind CLAUDE_CODE_OAUTH_TOKEN.
+# Sojhi, our agent, reviews a pull request against REVIEW.md when it is asked to: request a
+# review from sojhi, and request it again after finishing a turn. Nothing else starts it, so
+# it reads a whole turn at once instead of every push and reply.
 #
-# Not run on pull requests from forks, which a maintainer reviews: GitHub gives them no
-# secrets. Nor on release-please's own, which only change versions and changelogs.
+# It runs on the Claude subscription behind CLAUDE_CODE_OAUTH_TOKEN. Not on pull requests
+# from forks, which a maintainer reviews: GitHub gives them no secrets.
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
-    paths-ignore: ['experiments/**']
+    types: [review_requested]
 
 concurrency:
-  group: review-${{ github.event.pull_request.number }}
+  group: review-${{ github.event.pull_request.number }}-${{ github.event.requested_reviewer.login }}
   cancel-in-progress: true
 
 env:
@@ -20,6 +20,7 @@ env:
   PR: ${{ github.event.pull_request.number }}
   BASE: ${{ github.event.pull_request.base.sha }}
   HEAD: ${{ github.event.pull_request.head.sha }}
+  AUTHOR_ID: ${{ github.event.pull_request.user.id }}
 
 jobs:
   # Claude reads text and code it shouldn't have to trust. So this job can't write to
@@ -29,9 +30,8 @@ jobs:
   # process holds the subscription token.
   read:
     if: >-
-      !github.event.pull_request.draft
+      github.event.requested_reviewer.login == 'sojhi'
       && github.event.pull_request.head.repo.full_name == github.repository
-      && !startsWith(github.head_ref, 'release-please--')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -51,18 +51,25 @@ jobs:
             !database/collections
           sparse-checkout-cone-mode: false
 
+      # Sojhi's own script comes from the base branch, so a pull request can't change how it
+      # is reviewed.
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }} # TESTING
+          path: .sojhi
+          sparse-checkout: scripts
+
       - uses: jdx/mise-action@v4
         with:
           install_args: bun
 
       - id: prepare
-        run: bun scripts/review.ts prepare
+        run: bun .sojhi/scripts/review.ts prepare
         env:
           GH_TOKEN: ${{ github.token }}
 
       # Pinned to a commit because it is handed the subscription token. This is v1.0.298.
       - id: claude
-        if: steps.prepare.outputs.run == 'true'
         uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -86,6 +93,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
+          ref: ${{ github.event.pull_request.head.sha }} # TESTING
           sparse-checkout: |
             scripts
             mise.toml

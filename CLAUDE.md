@@ -39,7 +39,9 @@ avoid asking: propose it. If you are blocked, say exactly what would unblock you
    isn't done when it works; it is done when it feels right and just works.
 8. **Prove it.** Finish with a pull request that shows it works: screenshots, video for
    motion, test output, and how far the proof goes. Trust in your work comes from what
-   you show, not what you say. It is reviewed against [REVIEW.md](REVIEW.md).
+   you show, not what you say. Then
+   [take turns with Sojhi](docs/how-we-work.md#taking-turns-with-sojhi), who reviews it
+   against [REVIEW.md](REVIEW.md), and merge it.
 9. **Leave it better for the next agent.** If you learned something the next agent
    needs, write it once, in the doc that owns that area, with the reason beside it.
 

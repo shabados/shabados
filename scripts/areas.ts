@@ -23,17 +23,27 @@ export type Area = {
   steps: Step[]
   /** Builds that rewrite files another area compares, so they wait for the rest. */
   last?: boolean
+  /** Needs database/collections, which GitHub leaves out of its checkout otherwise. */
+  corpus?: boolean
+  /** Set when checks.yml doesn't run this area itself. */
+  onGitHub?: 'own workflow' | 'not yet'
   /** What the machine must have, tried by running it. */
   requires?: { try: string; missing: string }
 }
 
-const BUN_WORKSPACE = ['package.json', 'bun.lock', 'mise.toml']
+const BUN_WORKSPACE = [
+  'package.json',
+  'bun.lock',
+  'mise.toml',
+  '.github/workflows/checks.yml',
+]
 
 const ANDROID_SDK =
   '"${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Library/Android/sdk}}"'
 
 export const AREAS: Record<string, Area> = {
   database: {
+    corpus: true,
     paths: ['database/', 'biome.json', ...BUN_WORKSPACE],
     steps: [
       {
@@ -47,6 +57,7 @@ export const AREAS: Record<string, Area> = {
   // as using the database: a corpus change reaches them only through these two files, and
   // committing those is what runs the app checks.
   'bundled-gurbani': {
+    corpus: true,
     paths: [
       'database/',
       'apps/ios/ShabadOS/Resources/banis.json',
@@ -71,7 +82,8 @@ export const AREAS: Record<string, Area> = {
   // The WebAssembly build and its smoke test take minutes, so they run on GitHub only
   // (gurmukhi-ci.yml).
   gurmukhi: {
-    paths: ['packages/gurmukhi/'],
+    onGitHub: 'own workflow',
+    paths: ['packages/gurmukhi/', '.github/workflows/gurmukhi-ci.yml'],
     requires: {
       try: 'cargo --version',
       missing: 'Rust (cd packages/gurmukhi && mise install)',
@@ -138,6 +150,7 @@ export const AREAS: Record<string, Area> = {
     ],
   },
   android: {
+    onGitHub: 'not yet',
     paths: ['apps/android/', 'apps/build.sh'],
     uses: ['gurmukhi', 'design'],
     last: true,
@@ -155,6 +168,7 @@ export const AREAS: Record<string, Area> = {
     ],
   },
   ios: {
+    onGitHub: 'not yet',
     paths: ['apps/ios/', 'apps/build.sh'],
     uses: ['gurmukhi', 'design'],
     last: true,
@@ -188,3 +202,12 @@ export const areasFor = (files: string[]) => {
   )
   return { areas, uncovered }
 }
+
+/** How checks.yml runs those areas: one job each, plus gurmukhi's own workflow. */
+export const planFor = (areas: string[]) => ({
+  matrix: areas
+    .filter((name) => !AREAS[name]!.onGitHub)
+    .map((area) => ({ area, corpus: AREAS[area]!.corpus ?? false })),
+  gurmukhi: areas.includes('gurmukhi'),
+  notYet: areas.filter((name) => AREAS[name]!.onGitHub === 'not yet'),
+})

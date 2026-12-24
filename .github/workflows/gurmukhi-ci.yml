@@ -1,23 +1,10 @@
 name: CI (gurmukhi)
 
-# Standalone (not routed through _ci.yml): the rustup component/target setup and
-# Swatinem/rust-cache steps below are rust-toolchain-specific and don't fit the
-# single shell `run` string that the shared reusable workflow accepts.
+# Called by checks.yml when packages/gurmukhi changes. Separate because it needs Rust set up
+# and splits into jobs that run side by side.
 
 on:
-  pull_request:
-    paths:
-      - 'packages/gurmukhi/**'
-      - 'package.json'
-      - 'mise.toml'
-      - '.github/workflows/gurmukhi-ci.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'packages/gurmukhi/**'
-      - 'package.json'
-      - 'mise.toml'
-      - '.github/workflows/gurmukhi-ci.yml'
+  workflow_call:
 
 env:
   CARGO_TERM_COLOR: always
