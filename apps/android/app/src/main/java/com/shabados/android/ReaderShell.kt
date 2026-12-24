@@ -465,7 +465,7 @@ fun ReaderShell(shell: ShellState, readerKey: Any, banis: List<Bani>, controls: 
             // **Laid out at full size throughout; only its drawing is scaled and
             // faded.** Nothing inside re-lays out as the scale changes, so reaching
             // full size is only the scale reaching 1. On iOS a re-layout here made
-            // the rows jump and an extra row appear (apps/ios/README.md). Grows
+            // the rows jump and an extra row appear (apps/ios/FINDINGS.md). Grows
             // outward from its right edge: up, down and to the left.
             .graphicsLayer {
               // Only the sidebar the viewer is moving away from shows.

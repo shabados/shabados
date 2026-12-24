@@ -113,7 +113,7 @@ object Pinch {
    * row downward from a top that does not move. Holding the point under the fingers
    * would need the row's height at the new size before it is measured; using the
    * last frame's height draws each step once out of place, the jitter the per-step
-   * correction had (apps/ios/README.md#state-of-play). The Flutter spike held the top
+   * correction had (apps/ios/FINDINGS.md#pinch). The Flutter spike held the top
    * in the same way, and it was judged smooth on device (2026-11).
    *
    * The list's offset counts forward: positive takes the row's top above where the

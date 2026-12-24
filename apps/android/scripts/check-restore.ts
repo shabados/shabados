@@ -7,7 +7,7 @@
  * default screen, offering `continue reading` for the bani just read, since it is a
  * daily bani read under 8 hours ago (decided 2026-10-16), and the reader's saved
  * settings still there when it is opened again from there. The README's hand
- * checklist, as one command (apps/android/README.md#reader-state-across-recreation).
+ * checklist, as one command (apps/android/FINDINGS.md#reader-state-across-recreation).
  *
  *   bun apps/android/scripts/check-restore.ts ["ਬੇਨਤੀ ਚੌਪਈ ਸਾਹਿਬ"]
  *
@@ -179,7 +179,7 @@ function home() {
 
 /** The launcher's own intent, never `am start -n`: a task started with `-n` does not
  * match the icon's intent, and the icon then starts a fresh activity
- * (apps/android/README.md#reader-state-across-recreation). */
+ * (apps/android/FINDINGS.md#reader-state-across-recreation). */
 function launch(ready: (nodes: Node[]) => boolean = readerShown) {
   shell(`monkey -p ${APP} -c android.intent.category.LAUNCHER 1`)
   waitFor('Shabad OS to open', ready)

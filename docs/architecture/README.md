@@ -43,8 +43,8 @@ v3 effort resumes from it; do not assume it is current.
 ## Dependency graph
 
 ```
-gurmukhi (packages/gurmukhi — Rust core rewrite, v1.x, no internal deps,
-          no in-repo consumers yet)
+gurmukhi (packages/gurmukhi — Rust core rewrite, v1.x, no internal deps;
+          used by apps/ios and apps/android)
 
 database (database/ — 5.0.0-next; depends on gurmukhi-utils@3.x, the
           pre-rewrite npm package, NOT packages/gurmukhi)
@@ -60,8 +60,8 @@ brand — assets only, not a code dependency
 
 apps/ios, apps/android — platform apps, not scaffolds (ADR-0014). They bundle a
   generated corpus slice (database/scripts/export-bundled-banis.ts) and the
-  released Sant Lipi font; iOS consumes packages/gurmukhi directly (Swift package,
-  no FFI shim). Neither has a shared core to consume — ADR-0010 is undecided.
+  released Sant Lipi font; both use packages/gurmukhi directly (a Swift package on
+  iOS, generated Kotlin bindings on Android). Neither has a shared core to consume — ADR-0010 is undecided.
 
 projects/library (apps/library until ADR-0015) — Electron desktop tool for
   dewarping scanned pages; no deps on anything above.
@@ -121,11 +121,10 @@ Combine with `git clone --filter=blob:none` to avoid ever fetching those blobs.
 
 ## Release model
 
-Release-please in manifest mode, one component per releasable unit — `presenter`,
-`web`, `library`, `gurmukhi`, `sant-lipi`, `database`. Versioning and changelogs
-cover all six; *registry publishing* is narrower — `database` (npm), `gurmukhi`
-(crates/npm/PyPI/gems/Maven), `sant-lipi` (TBD) — while the apps release as desktop
-builds. Each component has its own version, changelog, and tag
+Release-please in manifest mode, one component per releasable unit: `presenter`,
+`library`, `sant-lipi` and `database` (`release-please-config.json`). `gurmukhi` joins once
+release-please can read its version. The mobile apps are released through their stores, with
+the `release-ios` and `release-android` skills. Each component has its own version, changelog, and tag
 (`<component>-v<version>`, e.g. `database-v1.2.3`), so a change to `apps/web` does
 not bump `database`. Conventional Commits drive bumps.
 

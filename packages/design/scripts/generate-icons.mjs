@@ -198,7 +198,7 @@ const lucideOverrides = entries.filter(([, d]) => d.useLucide).map(([n]) => n)
 // A Lucide override with no imageset draws nothing on iOS, which is how the controls
 // button shipped blank to a device. Warned rather than failed, by the author's choice
 // (2026-10-11): it is caught by the pre-archive warnings check in
-// apps/ios/README.md#releasing, and failing would block every build the moment an
+// .claude/skills/release-ios, and failing would block every build the moment an
 // icon is marked Use Lucide, before anyone has had a chance to add the asset.
 const assetsDir = join(root, 'apps/ios/ShabadOS/Assets.xcassets')
 const missingImagesets = [...new Set(entries.filter(([, d]) => d.useLucide).map(([, d]) => d.lucide))]
