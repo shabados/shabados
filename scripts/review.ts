@@ -293,7 +293,7 @@ export const reviewFor = ({ review, files, commit, threads }: Post) => {
   const body = [
     marker(blocks),
     blocks
-      ? `**${count} ${count === 1 ? 'thing blocks' : 'things block'}**${stillOpen ? `, ${stillOpen} of them from before` : ''}. ${review.purpose}`
+      ? `**${count} ${count === 1 ? 'thing blocks' : 'things block'}**${stillOpen ? `, ${stillOpen === count ? 'all' : `${stillOpen} of them`} from before` : ''}. ${review.purpose}`
       : `**Nothing blocks.** ${review.purpose}`,
     review.assessment,
     elsewhere.length &&
