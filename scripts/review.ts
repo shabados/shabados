@@ -82,7 +82,7 @@ const MAX_BLOCKED = 3
 type User = { id: number; login: string }
 type Posted = { body: string; commit_id: string; user: User }
 
-/** Sojhi's GitHub account (shabados-bot when this was written). An id, because names change. */
+/** Sojhi's GitHub account. An id, because names change. */
 export const SOJHI = 37676389
 
 /**
@@ -211,7 +211,7 @@ export const reviewFor = (
       : `**Sojhi would approve: nothing blocks.** ${review.purpose}`,
     review.assessment,
     elsewhere.length &&
-      `**Also blocking**\n${elsewhere.map(({ path, line, problem }) => `- \`${path}${line ? `:${line}` : ''}\` ${problem}`).join('\n')}`,
+      `**Also blocking** (no line to reply on, so fix or answer these in the pull request description)\n${elsewhere.map(({ path, line, problem }) => `- \`${path}${line ? `:${line}` : ''}\` ${problem}`).join('\n')}`,
     review.notes.length &&
       `**Not blocking**\n${review.notes
         .slice(0, 5)

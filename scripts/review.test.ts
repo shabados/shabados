@@ -50,6 +50,7 @@ test('a problem goes on its line, and one outside the diff is kept in the body',
     { path: 'a.ts', line: 2, side: 'RIGHT', body: 'on the line' },
   ])
   expect(posted.body).toContain('3 things block')
+  expect(posted.body).toContain('answer these in the pull request description')
   expect(posted.body).toContain('`a.ts:10` outside the diff')
   expect(posted.body).toContain('`b.ts` the whole file')
 })

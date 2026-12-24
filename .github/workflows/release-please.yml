@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: googleapis/release-please-action@v4
         with:
-          # shabados-bot PAT so created tags/releases trigger the [name]-publish
+          # Sojhi's PAT, so created tags/releases trigger the [name]-publish
           # workflows (events from the default GITHUB_TOKEN never trigger
           # downstream workflows). Falls back to GITHUB_TOKEN if unset — then
           # publishes must be run via workflow_dispatch.
