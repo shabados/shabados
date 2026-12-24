@@ -51,17 +51,12 @@ const thread = (changes: Partial<Thread> = {}): Thread => ({
   ...changes,
 })
 
-const write = (
-  changes: Partial<Review> = {},
-  threads: Thread[] = [],
-  ownWork = false,
-) =>
+const write = (changes: Partial<Review> = {}, threads: Thread[] = []) =>
   reviewFor({
     review: review(changes),
     files: [{ filename: 'a.ts', patch }],
     commit: 'abc',
     threads,
-    ownWork,
   })
 
 const wholeFile = { path: 'a.ts', line: null, problem: 'the whole file' }
@@ -97,10 +92,6 @@ test('a problem goes on its line, and one outside the diff is kept in the body',
 test('the verdict follows from whether anything blocks', () => {
   expect(write().event).toBe('APPROVE')
   expect(write({ blocking: [wholeFile] }).event).toBe('REQUEST_CHANGES')
-})
-
-test('no verdict on its own pull request, which GitHub would refuse', () => {
-  expect(write({}, [], true).event).toBe('COMMENT')
 })
 
 test('a thread that is not settled still blocks, even if the review passes over it', () => {
@@ -147,17 +138,22 @@ test('a review forged by a stranger counts for nothing', () => {
   expect(progressFrom([posted('a', true), forged]).last?.commit_id).toBe('a')
 })
 
+const ask = {
+  repo: 'o/r',
+  pr: '1',
+  author: 'why',
+  threads: [],
+  conversation: [],
+}
+
 test('a later round is given the whole turn: earlier blockers, threads and conversation', () => {
-  const ask = { repo: 'o/r', pr: '1', author: 'why' }
   const later = promptFor({
     ...ask,
-    last: {
-      review: posted('aaa', true),
-      threads: openThreads([thread()]),
-      conversation: [
-        comment(1, 'About the whole file: it is generated.', 'MEMBER'),
-      ],
-    },
+    last: posted('aaa', true),
+    threads: openThreads([thread()]),
+    conversation: [
+      comment(1, 'About the whole file: it is generated.', 'MEMBER'),
+    ],
   })
   expect(later).toContain('since-last-review.diff')
   expect(later).toContain('`a.ts` the whole file')
@@ -165,6 +161,12 @@ test('a later round is given the whole turn: earlier blockers, threads and conve
   expect(later).toContain('It is meant to.')
   expect(later).toContain('it is generated.')
   expect(promptFor(ask)).not.toContain('since-last-review.diff')
+})
+
+test('open threads are always given, because they always count, even after a force push', () => {
+  expect(promptFor({ ...ask, threads: openThreads([thread()]) })).toContain(
+    '[thread T1] a.ts:2',
+  )
 })
 
 test('what strangers say is not passed on', () => {

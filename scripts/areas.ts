@@ -31,10 +31,12 @@ export type Area = {
   requires?: { try: string; missing: string }
 }
 
-const BUN_WORKSPACE = [
-  'package.json',
-  'bun.lock',
-  'mise.toml',
+const BUN_WORKSPACE = ['package.json', 'bun.lock', 'mise.toml']
+
+/** What runs the checks. A change here could break any area, so it calls for all of them. */
+const MACHINERY = [
+  'scripts/areas.ts',
+  'scripts/check.ts',
   '.github/workflows/checks.yml',
 ]
 
@@ -83,7 +85,11 @@ export const AREAS: Record<string, Area> = {
   // (gurmukhi-ci.yml).
   gurmukhi: {
     onGitHub: 'own workflow',
-    paths: ['packages/gurmukhi/', '.github/workflows/gurmukhi-ci.yml'],
+    paths: [
+      'packages/gurmukhi/',
+      '.github/workflows/gurmukhi-ci.yml',
+      'mise.toml',
+    ],
     requires: {
       try: 'cargo --version',
       missing: 'Rust (cd packages/gurmukhi && mise install)',
@@ -107,7 +113,17 @@ export const AREAS: Record<string, Area> = {
     ],
   },
   design: {
-    paths: ['packages/design/'],
+    // The generated files too, so that editing one by hand is caught.
+    paths: [
+      'packages/design/',
+      'apps/ios/ShabadOS/AppIcons.swift',
+      'apps/ios/ShabadOS/DesignTokens.swift',
+      'apps/android/app/src/main/java/com/shabados/android/AppIcons.kt',
+      'apps/android/app/src/main/java/com/shabados/android/DesignTokens.kt',
+      'apps/android/app/src/main/res/values/design_tokens.xml',
+      'apps/android/app/src/main/res/values-night/design_tokens.xml',
+      'mise.toml',
+    ],
     steps: [
       {
         name: 'app tokens and icons match packages/design',
@@ -189,18 +205,21 @@ const isProse = (file: string) =>
 /** The areas a set of changed files calls for, and the files no check covers. */
 export const areasFor = (files: string[]) => {
   const changed = files.filter((file) => !isProse(file))
-  const direct = Object.keys(AREAS).filter((name) =>
-    changed.some((file) => under(AREAS[name]!.paths, file)),
+  const everything = changed.some((file) => under(MACHINERY, file))
+  const direct = Object.keys(AREAS).filter(
+    (name) =>
+      everything || changed.some((file) => under(AREAS[name]!.paths, file)),
   )
   const areas = Object.keys(AREAS).filter(
     (name) =>
       direct.includes(name) ||
       AREAS[name]!.uses?.some((used) => direct.includes(used)),
   )
-  const uncovered = changed.filter(
-    (file) => !Object.values(AREAS).some((area) => under(area.paths, file)),
-  )
-  return { areas, uncovered }
+  const covered = [
+    MACHINERY,
+    ...Object.values(AREAS).map(({ paths }) => paths),
+  ].flat()
+  return { areas, uncovered: changed.filter((file) => !under(covered, file)) }
 }
 
 /** How checks.yml runs those areas: one job each, plus gurmukhi's own workflow. */

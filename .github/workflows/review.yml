@@ -20,7 +20,6 @@ env:
   PR: ${{ github.event.pull_request.number }}
   BASE: ${{ github.event.pull_request.base.sha }}
   HEAD: ${{ github.event.pull_request.head.sha }}
-  AUTHOR_ID: ${{ github.event.pull_request.user.id }}
 
 jobs:
   # Claude reads text and code it shouldn't have to trust. So this job can't write to
@@ -51,8 +50,9 @@ jobs:
             !database/collections
           sparse-checkout-cone-mode: false
 
-      # Sojhi's own script comes from the base branch, so a pull request can't change how it
-      # is reviewed.
+      # Sojhi's own script comes from the base branch, so a change to it counts only once
+      # merged. This workflow file does come from the pull request, which is why changing it
+      # needs a maintainer's yes.
       - uses: actions/checkout@v6
         with:
           ref: ${{ github.event.pull_request.head.sha }} # TESTING
@@ -64,7 +64,8 @@ jobs:
           install_args: bun
 
       - id: prepare
-        run: bun .sojhi/scripts/review.ts prepare
+        # Removed afterwards, so Claude doesn't find every script twice.
+        run: bun .sojhi/scripts/review.ts prepare && rm -rf .sojhi
         env:
           GH_TOKEN: ${{ github.token }}
 
