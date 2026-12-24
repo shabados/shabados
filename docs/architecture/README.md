@@ -7,11 +7,12 @@ undecided, see [`decisions/`](decisions/).
 ## Layout: flat taxonomy, wrappers only at ≥2 members
 
 Top level is `apps/`, `packages/`, `database/`, `brand/`, `projects/` and
-[`experiments/`](../../experiments/README.md) — no deeper grouping wrapper (no `apps/desktop/presenter`, no `packages/rust/gurmukhi`) unless
-a category has ≥2 members that need telling apart at a glance. `database/` and
-`brand/` have no siblings, so they sit at root rather than inside an invented
-`data/` or `assets/`. Add the wrapper the day a second member arrives — a wrapper
-around one thing is pure indirection.
+[`experiments/`](../../experiments/README.md) — no deeper grouping wrapper (no
+`apps/desktop/presenter`, no `packages/rust/gurmukhi`) unless a category has ≥2
+members that need telling apart at a glance. `database/` and `brand/` have no
+siblings, so they sit at root rather than inside an invented `data/` or `assets/`.
+Add the wrapper the day a second member arrives — a wrapper around one thing is pure
+indirection.
 
 **`apps/` vs `projects/`** ([ADR-0015](decisions/0015-apps-vs-projects.md)):
 `apps/` is the Shabad OS product's shells only — `presenter`, `ios`, `android`,

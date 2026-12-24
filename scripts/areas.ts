@@ -45,6 +45,16 @@ const MACHINERY = [
 const ANDROID_SDK =
   '"${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Library/Android/sdk}}"'
 
+/**
+ * Fails if anything shipped, or anything that ships it, names a path in experiments/. git
+ * grep exits 1 for no match and higher for an error, which must not look like a pass.
+ */
+export const NO_EXPERIMENTS = `
+  git grep -nIE '(^|[^a-z-])experiments/' -- \\
+    apps packages projects database package.json mise.toml .github \\
+    ':!*.md' ':!database/collections'
+  [ $? = 1 ]`
+
 export const AREAS: Record<string, Area> = {
   database: {
     corpus: true,
@@ -182,15 +192,13 @@ export const AREAS: Record<string, Area> = {
       'projects/',
       'database/',
       'package.json',
+      'mise.toml',
+      '.github/',
     ],
     steps: [
       {
         name: 'nothing we ship uses an experiment',
-        run: [
-          'bash',
-          '-c',
-          "! git grep -nIE '(^|[^a-z-])experiments/' -- apps packages projects database package.json ':!*.md' ':!database/collections'",
-        ],
+        run: ['bash', '-c', NO_EXPERIMENTS],
       },
     ],
   },
