@@ -234,10 +234,11 @@ ${open}
 Read around the change, not only the diff. For every new helper, search for one that already exists.
 Files under database/collections are not checked out, so for those you have only the diff.
 
-Only report what you have confirmed by reading the code. If nothing blocks, say so plainly: an empty list
-is a good answer. If only docs changed, check that they are accurate, clear and agree with each other, and
-skip the questions about code. If only experiments
-changed, check only that each README says what is being asked and that the hard rules in CLAUDE.md hold. Never quote Gurbani in the review; give the file and line instead.
+Only report what you have confirmed by reading the code. If nothing blocks, say so plainly: an empty list is
+a good answer. If only docs changed, check that they are accurate, clear and agree with each other, and skip
+the questions about code. If only experiments changed, check only that each README says what is being asked
+and that the hard rules in CLAUDE.md hold. Never quote Gurbani in the review; give the file and line
+instead.
 
 You can only read files, and only in this folder. The automated checks run separately. If you can't open
 one of the files named here, say so as a blocker rather than reviewing without it.

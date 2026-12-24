@@ -1,8 +1,10 @@
 import { expect, test } from 'bun:test'
 import { existsSync } from 'node:fs'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { $ } from 'bun'
 
-import { AREAS, areasFor, planFor } from './areas'
+import { AREAS, areasFor, NO_EXPERIMENTS, planFor } from './areas'
 
 /** Without the guards, which run for nearly every change. */
 const areas = (...files: string[]) =>
@@ -113,4 +115,24 @@ test('any change to what we ship, or to an experiment, checks that the two stay 
     'experiments/reader/main.ts',
   ])
     expect(areasFor([file]).areas, file).toContain('experiments')
+})
+
+test('the check for experiments catches a reference, and an error is not a pass', async () => {
+  const repo = await mkdtemp(`${tmpdir()}/experiments-`)
+  const passes = async () =>
+    (await $`bash -c ${NO_EXPERIMENTS}`.cwd(repo).nothrow().quiet())
+      .exitCode === 0
+  try {
+    expect(await passes()).toBe(false) // not a git repo, so git grep fails
+
+    await $`git init -q && mkdir apps`.cwd(repo)
+    await Bun.write(`${repo}/apps/a.ts`, "import x from './my-experiments/x'")
+    await $`git add .`.cwd(repo)
+    expect(await passes()).toBe(true)
+
+    await Bun.write(`${repo}/apps/a.ts`, "import x from '../experiments/x'")
+    expect(await passes()).toBe(false)
+  } finally {
+    await rm(repo, { recursive: true })
+  }
 })
