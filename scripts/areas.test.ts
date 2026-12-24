@@ -19,6 +19,7 @@ test('a change to something shared also checks what is built on it', () => {
   ])
   expect(areas('packages/design/scripts/generate-icons.mjs')).toEqual([
     'design',
+    'scripts',
     'android',
     'ios',
   ])
@@ -97,7 +98,9 @@ test('a change to the checks themselves, or the toolchain, runs what depends on 
     '.github/workflows/checks.yml',
   ])
     expect(areas(file)).toEqual(Object.keys(AREAS))
-  expect(areas('mise.toml')).toEqual(
-    expect.arrayContaining(['gurmukhi', 'design', 'web', 'database']),
-  )
+  for (const file of ['mise.toml', 'package.json', 'bun.lock'])
+    expect(areas(file)).toEqual(
+      expect.arrayContaining(['gurmukhi', 'web', 'database']),
+    )
+  expect(areas('mise.toml')).toContain('design')
 })
