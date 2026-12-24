@@ -23,6 +23,8 @@ export type Area = {
   steps: Step[]
   /** Builds that rewrite files another area compares, so they wait for the rest. */
   last?: boolean
+  /** Looks across the whole repo, so it doesn't count as covering a file. */
+  guard?: boolean
   /** Needs database/collections, which GitHub leaves out of its checkout otherwise. */
   corpus?: boolean
   /** Set when checks.yml doesn't run this area itself. */
@@ -171,6 +173,27 @@ export const AREAS: Record<string, Area> = {
       { name: 'tests', run: ['bun', 'test', './scripts'] },
     ],
   },
+  experiments: {
+    guard: true,
+    paths: [
+      'experiments/',
+      'apps/',
+      'packages/',
+      'projects/',
+      'database/',
+      'package.json',
+    ],
+    steps: [
+      {
+        name: 'nothing we ship uses an experiment',
+        run: [
+          'bash',
+          '-c',
+          "! git grep -nIE '(^|[^a-z-])experiments/' -- apps packages projects database package.json ':!*.md' ':!database/collections'",
+        ],
+      },
+    ],
+  },
   android: {
     onGitHub: 'not yet',
     paths: ['apps/android/', 'apps/build.sh'],
@@ -221,10 +244,8 @@ export const areasFor = (files: string[]) => {
       direct.includes(name) ||
       AREAS[name]!.uses?.some((used) => direct.includes(used)),
   )
-  const covered = [
-    MACHINERY,
-    ...Object.values(AREAS).map(({ paths }) => paths),
-  ].flat()
+  const covering = Object.values(AREAS).filter(({ guard }) => !guard)
+  const covered = [MACHINERY, ...covering.map(({ paths }) => paths)].flat()
   return { areas, uncovered: changed.filter((file) => !under(covered, file)) }
 }
 
