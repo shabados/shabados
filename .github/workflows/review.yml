@@ -1,0 +1,93 @@
+name: Review
+
+# A second agent reviews every pull request against REVIEW.md. On trial: it comments and
+# blocks nothing. It runs on the Claude subscription behind CLAUDE_CODE_OAUTH_TOKEN.
+#
+# Not run on pull requests from forks, which a maintainer reviews: GitHub gives them no
+# secrets. Nor on release-please's own, which only change versions and changelogs.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore: ['experiments/**']
+
+concurrency:
+  group: review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  REPO: ${{ github.repository }}
+  PR: ${{ github.event.pull_request.number }}
+  BASE: ${{ github.event.pull_request.base.sha }}
+  HEAD: ${{ github.event.pull_request.head.sha }}
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  # Claude reads text and code it shouldn't have to trust, so this job can't write.
+  read:
+    if: >-
+      !github.event.pull_request.draft
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && !startsWith(github.head_ref, 'release-please--')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+    outputs:
+      review: ${{ steps.claude.outputs.structured_output }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !database/collections
+          sparse-checkout-cone-mode: false
+
+      - uses: jdx/mise-action@v4
+        with:
+          install_args: bun
+
+      - id: prepare
+        run: bun scripts/review.ts prepare
+
+      # Pinned to a commit because it is handed the subscription token. This is v1.0.298.
+      - id: claude
+        if: steps.prepare.outputs.run == 'true'
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: ${{ steps.prepare.outputs.prompt }}
+          claude_args: |
+            --model claude-opus-5-6
+            --max-turns 80
+            --permission-mode dontAsk
+            --allowedTools "Read,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git grep:*),Bash(gh pr view:*),Bash(gh issue view:*),Bash(gh api:*)"
+            --json-schema '${{ steps.prepare.outputs.schema }}'
+
+  post:
+    needs: read
+    if: needs.read.outputs.review != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            scripts
+            mise.toml
+          sparse-checkout-cone-mode: false
+      - uses: jdx/mise-action@v4
+        with:
+          install_args: bun
+      - run: bun scripts/review.ts post
+        env:
+          REVIEW: ${{ needs.read.outputs.review }}
