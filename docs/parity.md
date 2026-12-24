@@ -38,8 +38,8 @@ until it's replaced.
 
 **Kotlin's reader is a separate implementation, not a port of Swift's** — the two
 agree on every row above because each was built against the requirement, and they
-differ where the platform does: tap-a-line confirms with Compose's default ripple
-rather than Swift's own fade-out highlight, same requirement, different mechanism.
+differ where the platform does: Controls is a popover on iOS and a bottom sheet on
+Android, same requirement, different mechanism.
 Anything ✅ in one column needs its own implementation in the other, not a
 shared-code assumption;
 [ADR-0010](architecture/decisions/0010-shared-core-across-platforms.md) (core scope)

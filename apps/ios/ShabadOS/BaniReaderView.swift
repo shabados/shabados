@@ -765,8 +765,7 @@ struct BaniReaderView: View {
 
   /// Keeps the line being read at the top through a rotation (or an iPad window
   /// resize): records `topLine` on every scroll while the width is unchanged, and
-  /// after the width changes puts it back with `scrollTo(_:anchor: .top)`, the
-  /// call a tap uses.
+  /// after the width changes puts it back with `scrollTo(_:anchor: .top)`.
   ///
   /// **Done by hand because SwiftUI does not keep it.** Left alone, a rotation
   /// keeps whatever the scroll view anchors to, and rows above that were never
@@ -774,7 +773,7 @@ struct BaniReaderView: View {
   /// jumped upwards (iPhone, 2026-10-15). **The `ScrollPosition` binding does not
   /// do this**: it chooses for itself which row is at the top, and when it was
   /// relied on for rotation it also left the reader shifted 16pt sideways until
-  /// the next scroll. It is bound only for `tapLine`.
+  /// the next scroll. Taps and pinches use it, not this.
   ///
   /// Nothing is recorded from a width change until the line has been put back:
   /// the relayout reports new frames first, and recording from them would hold

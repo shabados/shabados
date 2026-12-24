@@ -1,8 +1,10 @@
 # Android: what we found out the hard way
 
 Things the code can't tell you: what was tried and failed, what was measured on a device,
-and how to check it still holds. Read the part you are about to change. Add to it when
-you learn something, and take out what stops being true.
+and how to check it still holds. Read the part you are about to change.
+
+**The code and its comments say how it works now.** If this page disagrees, they are
+right: fix this page in the same change. Add to it when you learn something.
 
 ## Reader size and pinch
 
@@ -53,8 +55,9 @@ on the JVM. `BaniReaderView.kt` only measures and draws.
   events in the Initial pass and consumes them until every finger lifts. Otherwise
   the list scrolls under the pinch, and lifting the fingers counts as a tap on the
   row (seen on device 2026-10-14).
-- **Taps keep the ripple; only the pinch anchor gets the toner wash**
-  ([interaction.md](../../docs/interaction.md)).
+- **A tapped line gets the toner wash, not a ripple**, as on iOS. The ripple alone was
+  tried first and was gone in about 0.4s, before the line had settled. A Keep Reading card
+  keeps its ripple ([interaction.md](../../docs/interaction.md)).
 - **One node per row carries every background** (`ReaderRow`): the card fill, the
   anchor's toner and the ripple, all clipped to one 12dp rounded shape. iOS draws its
   highlight bled outside the row, and doing that here left the ripple on the row's
@@ -126,20 +129,21 @@ measures and draws.
   three-button navigation those insets are 0 and a drag may start anywhere. A second
   finger ends it, and a drag already moving settles back. On release, the drag plus
   0.2s of its velocity decides open or closed.
-- **System Back closes the sidebar** (`BackHandler`, enabled only while open). With
+- **System Back closes the sidebar** (`PredictiveBackHandler`, enabled only while something
+  is open). With
   it closed, Back is the system's, and leaves the app.
 - **The haptic is `HapticFeedbackConstants.CONTEXT_CLICK`**, the platform's light
-  tick, played only when `ShellState.setJourneys` reports that it opened the sidebar.
+  tick, played only when `ShellState.setSide` reports that it opened the sidebar.
 - **Whichever surface is covered has no semantics** (`clearAndSetSemantics`): the
   sidebar while closed, the viewer while aside, leaving its edge as the one target.
   Otherwise TalkBack, and `check-restore.ts`, find the sidebar's rows behind the
   reader.
-- **The header has no background, and the content fades beneath it**
-  (`fadingUnder`): the list draws into an offscreen layer and a `DstIn` gradient
-  keeps a flat 8% of it down to 60% of the way through the status bar, then rises
-  evenly from there to all of it at the header's bottom edge (chosen 2026-10-16). The sidebar's list fades
-  the same way under its header. Material's top bars change colour and elevation
-  rather than masking.
+- **The viewer's header has no background and no fade**: the text scrolls beneath it, and
+  it hides as the reader scrolls onward (`ReaderBars`). **The Journeys list does fade**
+  under its header (`fadingUnder`): it draws into an offscreen layer and a `DstIn` gradient
+  keeps a flat 8% of it down to 60% of the way through the status bar, then rises evenly to
+  all of it at the header's bottom edge (chosen 2026-10-16). Material's top bars change
+  colour and elevation rather than masking.
 - **The app theme sets the content colour to the text colour** (`LocalContentColor`
   in `ShabadOSTheme`). Ripples and icons are drawn in it. A `Scaffold` or `Surface`
   would set it; the shell has neither, and Material's default is black, so in dark
@@ -155,7 +159,7 @@ measures and draws.
   ratio of it through `bodyTimes`, which multiplies after Body has become dp.
   Multiplying the sp would send a large size through Android's non-linear font
   scaling again, and it would grow less than the Body text beside it.
-- **Tap a line scrolls by the row's measured offset** with a 0.5s
+- **Tap a line scrolls by the row's measured offset** with a 0.6s
   `FastOutSlowInEasing` tween; `animateScrollToItem` takes no duration. The first
   row never scrolls (`TapScroll`).
 - **No Material You dynamic colour** (decided 2026-10-16). The sidebar and the
@@ -194,8 +198,9 @@ measures and draws.
   skips about 185. Measure with that same logcat line
   after any change to what `onCreate` or the first composition does.
 - **Transient state stays plain `remember`**: the pinch anchor and its highlight,
-  the live pinch size, the slide's position, and whether the Controls menu is open.
-  Whether the sidebar is open is in `ShellState`, so it survives rotation.
+  the live pinch size, and
+  the slide's position. Whether the sidebar or Controls is open is in `ShellState`, so it
+  survives rotation.
 - **The open bani, scroll position and expanded continuations last for recreation
   only, not launches.** A cold launch opens the default screen, and each bani opens
   with its continuations collapsed.

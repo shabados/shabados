@@ -9,8 +9,8 @@ import org.junit.Test
  * id the corpus no longer has must show the default screen, never crash.
  *
  * What this cannot check: that the id survives the activity being recreated. That
- * needs a Compose UI test, which this project does not have (README.md#tests), so it
- * is checked by hand (scripts/check-restore.ts).
+ * needs a Compose UI test of restoration, which nobody has written, so it is checked by
+ * hand (FINDINGS.md#reader-state-across-recreation).
  */
 class OpenBaniTest {
   private fun bani(id: String) = Bani(id, mapOf("Latn" to id), sections = emptyList(), continuations = emptyList())

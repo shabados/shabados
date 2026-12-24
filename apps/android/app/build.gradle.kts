@@ -34,7 +34,7 @@ val compileTarget: Pair<Int, Int> = run {
 /**
  * Upload-key credentials, read from the gitignored local.properties so no secret is
  * committed. The key is the one registered in Play Console as the upload key (see
- * README "Signing"). Play rejects an upload signed with any other key.
+ * the release-android skill). Play rejects an upload signed with any other key.
  * Absent on machines without the key, in which case release builds stay unsigned.
  */
 val uploadKey: Properties? = rootProject.file("local.properties")
