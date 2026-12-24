@@ -2,10 +2,11 @@ import { expect, test } from 'bun:test'
 
 import {
   commentableLines,
+  progressFrom,
   promptFor,
   type Review,
   reviewFor,
-  roundFrom,
+  trustedComments,
 } from './review'
 
 const patch = [
@@ -53,7 +54,7 @@ test('a problem goes on its line, and one outside the diff is kept in the body',
 })
 
 test('the verdict follows from whether anything blocks', () => {
-  expect(reviewFor(review(), [], 'abc').body).toContain('Would approve')
+  expect(reviewFor(review(), [], 'abc').body).toContain('Sojhi would approve')
 })
 
 test('no more than five notes', () => {
@@ -61,26 +62,57 @@ test('no more than five notes', () => {
   expect(reviewFor(review({ notes }), [], 'abc').body).not.toContain('sixth')
 })
 
-test('later rounds look only at what changed since the last review, then stop', () => {
-  const ours = (commit_id: string) => ({
-    body: reviewFor(review(), [], commit_id).body,
-    commit_id,
-  })
-  const person = { body: 'Looks good', commit_id: 'zzz' }
+const problem = { path: 'a.ts', line: null, problem: 'the whole file' }
+const posted = (commit_id: string, blocks: boolean) => ({
+  body: reviewFor(review({ blocking: blocks ? [problem] : [] }), [], commit_id)
+    .body,
+  commit_id,
+})
 
-  expect(roundFrom([person])).toEqual({
-    round: 1,
-    since: undefined,
-    stop: false,
-  })
-  expect(roundFrom([ours('aaa'), person])).toEqual({
-    round: 2,
-    since: 'aaa',
-    stop: false,
-  })
-  expect(roundFrom([ours('aaa'), ours('bbb'), ours('ccc')]).stop).toBe(true)
+test('it stops after three reviews that blocked, and clean ones do not count', () => {
+  const person = { body: 'Sojhi would request changes', commit_id: 'zzz' }
+  const twice = [
+    posted('a', true),
+    posted('b', false),
+    posted('c', true),
+    person,
+  ]
+  expect(progressFrom(twice, 'd').stop).toBe(false)
+  expect(progressFrom([...twice, posted('d', true)], 'e').stop).toBe(true)
+})
 
-  const ask = { repo: 'o/r', pr: '1', base: 'base', round: 2 }
-  expect(promptFor({ ...ask, since: 'aaa' })).toContain('git diff aaa HEAD')
+test('a commit is reviewed once', () => {
+  expect(progressFrom([posted('a', false)], 'a').done).toBe(true)
+  expect(progressFrom([posted('a', false)], 'b').done).toBe(false)
+})
+
+test('a later round is told about blockers that were not on a line', () => {
+  const ask = { repo: 'o/r', pr: '1', base: 'base', author: 'why' }
+  const later = promptFor({
+    ...ask,
+    last: { review: posted('aaa', true), comments: [] },
+  })
+  expect(later).toContain('git diff aaa HEAD')
+  expect(later).toContain('`a.ts` the whole file')
   expect(promptFor(ask)).toContain('git diff base...HEAD')
+})
+
+test('comments from strangers are not passed on', () => {
+  const comment = (login: string, author_association: string) => ({
+    path: 'a.ts',
+    line: 1,
+    body: '',
+    user: { login },
+    author_association,
+  })
+  const kept = trustedComments([
+    comment('github-actions[bot]', 'NONE'),
+    comment('maintainer', 'MEMBER'),
+    comment('stranger', 'NONE'),
+    comment('past-contributor', 'CONTRIBUTOR'),
+  ])
+  expect(kept.map(({ user }) => user.login)).toEqual([
+    'github-actions[bot]',
+    'maintainer',
+  ])
 })
