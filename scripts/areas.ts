@@ -88,7 +88,7 @@ export const AREAS: Record<string, Area> = {
     paths: [
       'packages/gurmukhi/',
       '.github/workflows/gurmukhi-ci.yml',
-      'mise.toml',
+      ...BUN_WORKSPACE,
     ],
     requires: {
       try: 'cargo --version',
@@ -159,7 +159,13 @@ export const AREAS: Record<string, Area> = {
     ],
   },
   scripts: {
-    paths: ['scripts/', 'biome.json', ...BUN_WORKSPACE],
+    // packages/design/scripts too: a test here knows every file those generate.
+    paths: [
+      'scripts/',
+      'packages/design/scripts/',
+      'biome.json',
+      ...BUN_WORKSPACE,
+    ],
     steps: [
       { name: 'lint', run: ['bunx', 'biome', 'check', 'scripts'] },
       { name: 'tests', run: ['bun', 'test', './scripts'] },
