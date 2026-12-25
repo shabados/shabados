@@ -4,17 +4,8 @@ What Presenter (`apps/presenter`, `main`) does today, read from source. **A reco
 of the past, not a target.** Exists so removals are decisions, not oversights.
 `[GAP]` = the code cannot tell us (intent, real usage, unexplained hardcoding).
 
-| v2 area | Already decided in |
-| --- | --- |
-| Routes, overlay, screen reader | [ADR-0002](architecture/decisions/0002-view-modes-and-overlay-endpoints.md) |
-| LAN access, cross-subnet | [ADR-0003](architecture/decisions/0003-relay-transport.md) |
-| Concurrent line control | [ADR-0004](architecture/decisions/0004-concurrent-line-control.md) |
-| `typeId`, screen-reader patterns, Asa Ki Vaar | [ADR-0005](architecture/decisions/0005-line-type-derived-not-stored.md) |
-| Zoom captions, vishraam symbols, `launchOnStartup`, search language toggles | [ADR-0006](architecture/decisions/0006-features-removed-in-redesign.md) |
-| Sentry, analytics | [ADR-0007](architecture/decisions/0007-telemetry.md) |
-| History CSV, ML ambition | [ADR-0008](architecture/decisions/0008-history-capture-for-audio-alignment.md) |
-| Runtime DB update, themes folder, mobile hosting | [ADR-0011](architecture/decisions/0011-distribution-channels.md) |
-| Search, navigation, keymap | [requirements/](requirements/) |
+How search, navigation and the keymap should work next is explored in
+[requirements/](requirements/).
 
 Deferred, not decided: **Unicode-only** (off ASCII/AnmolLipi, on Sant Lipi, to
 match the new database — touches §18); **CSS rewrite**, human-led, all CSS
@@ -117,7 +108,7 @@ Densest and least documented area; matters most live.
   pauri/chant state machine keyed off `/pauVI ]/` and `/](\d*)]$/`, plus a
   hardcoded exclusion of line id `6WX1`. Most likely a workaround for
   mis-categorised title lines rather than a domain rule; confirm, then most likely
-  delete rather than port ([ADR-0005](architecture/decisions/0005-line-type-derived-not-stored.md)).
+  delete rather than port.
 - **Mouse shortcuts, entirely undocumented** — presenter surface, window focused,
   controller closed (`shared/NavigatorHotkeys.js:150`): left = next line, right =
   previous (context menu suppressed), middle = autoselect. Gated so clicks on the
@@ -192,9 +183,8 @@ as a second presentation.
 
 ## 9. Closed captions (Zoom)
 
-`app/lib/zoom.js`, `Settings/ClosedCaptionSettings.js`. Removed
-([ADR-0006](architecture/decisions/0006-features-removed-in-redesign.md)); kept
-here so the crash-resume trick is not lost.
+`app/lib/zoom.js`, `Settings/ClosedCaptionSettings.js`. Whether the new
+Presenter has this is undecided. Described here so the crash-resume trick is not lost.
 
 - Zoom's Closed Caption API URL pasted whole (`closedCaptions.zoomApiToken`).
 - Every line change POSTs `text/plain` there with an incrementing `seq` query param.
@@ -253,8 +243,7 @@ classifications come from **hardcoded ASCII string lists**
 Linked from no UI, absent from the docs, and duplicating — inconsistently — what
 `typeId` was supposed to answer. **Its users need the whole shabad in Gurmukhi
 only, to read ahead and sing while the display stays on the current line**, which
-is why it is re-implemented as a view mode rather than dropped
-([ADR-0006](architecture/decisions/0006-features-removed-in-redesign.md)).
+is why it is re-implemented as a view mode rather than dropped.
 
 ## 13. Copy to clipboard
 
@@ -299,7 +288,7 @@ mistake" — the data-correction on-ramp.
   tarball fetched from npm with `pacote`, knex connection destroyed, module
   directory swapped, module re-imported. Code changes still need a restart; data
   changes do not. Writes into the app's own install directory, which no sandboxed
-  channel permits ([ADR-0011](architecture/decisions/0011-distribution-channels.md)).
+  channel permits.
 - **App updates** via `electron-updater`, downloaded in the background, installed
   on quit — never mid-session, deliberately.
 - Beta-channel opt-in. Toasts for download-started/complete, individually

@@ -1,8 +1,7 @@
 # Interaction
 
-Draft, 2026-09-02. **Layer 2 of three**
-([ADR-0013](architecture/decisions/0013-three-layers-of-specification.md)): how each
-platform delivers a requirement, where the platforms genuinely differ.
+Draft, 2026-09-02. How each platform delivers a requirement, where the platforms
+genuinely differ. What must be true everywhere is in [requirements/](requirements/).
 
 **This document holds judgements, not lookups.** Icon mappings are data and live in
 [`packages/design/icons.md`](../packages/design/icons.md), generated into both apps by
@@ -190,9 +189,8 @@ nothing to restore.
 
 ### The system bars
 
-What sits behind the viewer's bar and the system's bars (2026-11-09,
-[ADR-0016](architecture/decisions/0016-controls-and-the-viewers-bar.md); iOS
-2026-11-10, [ADR-0018](architecture/decisions/0018-ios-the-platforms-own-shell-and-toolbar.md)).
+What sits behind the viewer's bar and the system's bars (2026-11-09; iOS
+2026-11-10).
 The Journeys sidebar's header keeps its own: a fade on Android, iOS's `.hard` edge
 effect.
 
@@ -279,9 +277,9 @@ browser", and the browser build is the same codebase without a native host.
 
 **Electron is not in this plan.** No bundled Chromium per platform, no
 `electron-updater`, no Node in the shipped product, and the webview gets its security
-updates from the OS rather than from a release cadence. That deletes most of what
-[ADR-0011](architecture/decisions/0011-distribution-channels.md) was worried about,
-and makes CLAUDE.md's "no native Node modules" constraint obsolete.
+updates from the OS rather than from a release cadence. That removes most of the
+trouble app stores cause a desktop app: replacing its own database, updating itself, and
+reading theme folders from anywhere on disk.
 
 **Not React Native.** It claims every platform and delivers a compromised version of
 each, which is the opposite of the goal.

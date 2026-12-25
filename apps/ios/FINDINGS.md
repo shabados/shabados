@@ -171,7 +171,7 @@ opens and closes it; opening gives a light haptic. Findings the code relies on:
   the Island's strip turned from page colour to the white sidebar once moved;
   2026-10-19).
 - **The viewer's bar is the system's toolbar (`ViewerBarHost`)**, in a
-  `NavigationStack` inside the card ([ADR-0018](../../docs/architecture/decisions/0018-ios-the-platforms-own-shell-and-toolbar.md)).
+  `NavigationStack` inside the card.
   UIKit's bar once recomputed its safe area as the card slid, so the Controls
   button stuck and the text rewrapped (iPhone, landscape, 2026-10-16); it slid
   cleanly on iOS 26 and 27 (2026-11-10). Its last plain-SwiftUI form
@@ -201,8 +201,7 @@ drag. **Not yet checked:** `continue reading` after a force quit
 
 **iPad and the iPhone Duo (either display) have the platform's own shell**
 (`ReaderShell.splitShell`, 2026-11-10;
-[reading-shell.md](../../docs/requirements/reading-shell.md#four-surfaces-one-of-them-always-visible),
-[ADR-0018](../../docs/architecture/decisions/0018-ios-the-platforms-own-shell-and-toolbar.md)):
+[reading-shell.md](../../docs/requirements/reading-shell.md#four-surfaces-one-of-them-always-visible)):
 a `NavigationSplitView` whose sidebar is `JourneysPanel`; every other iPhone has
 the card. Chosen by device (`besideViewer`): the `.pad` idiom, or a hinge
 (`HingeWatch`, `onHingeChange`, iOS 27.1). The split view's own toggle is removed

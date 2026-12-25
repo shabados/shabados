@@ -28,8 +28,7 @@ and both large tables are exactly what a given user may never open:
 
 A base of lines plus one translation is plausibly **~20 MB rather than 151 MB**,
 before any other decision. Corpus size is the constraint that drives every
-distribution question; the compiled core is 2–5 MB against it
-([ADR-0010](../architecture/decisions/0010-shared-core-across-platforms.md)).
+distribution question; the compiled core is 2–5 MB against it.
 
 ## Modular corpus
 
@@ -139,7 +138,7 @@ below; the rule it serves is not negotiable.
    Gurmukhi. v2's frontend already computes them at render time rather than
    reading the column (`TRANSLITERATORS[lang](gurmukhi)` in the display and
    search-result paths), so the app demonstrably does not need them stored. Same
-   trade as line type ([ADR-0005](../architecture/decisions/0005-line-type-derived-not-stored.md)),
+   trade as line type,
    but the economics invert with payload size: line type is ~2 bytes per row and
    worth storing for reviewability; three transliterations are full text fields
    costing 38 MB. Before deciding, confirm what still reads these columns — search
@@ -169,6 +168,6 @@ below; the rule it serves is not negotiable.
    transition must be visible and unsurprising, not a search that silently returns
    fewer results.
 10. **Does the web platform change this?** It cannot hold 151 MB and is a client
-    only ([ADR-0010](../architecture/decisions/0010-shared-core-across-platforms.md)),
+    only,
     so it may be remote-query-only — in which case "presenting requires local
     content" needs a web-specific answer, since web can present.

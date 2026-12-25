@@ -1,8 +1,7 @@
 # Library
 
 Draft, 2026-09-03. Specified by the author; open questions at the end are blocking.
-**Layer 1** — platform-neutral
-([ADR-0013](../architecture/decisions/0013-three-layers-of-specification.md)).
+Platform-neutral.
 
 The Library is **where you find something to read**. Its counterpart is
 [journeys.md](journeys.md) — what you did read, grouped into sessions. The two are
@@ -489,9 +488,8 @@ What it reports:
 
 **It needs a year of retained data**, which is the first thing in this project to
 require a retention period at all.
-[ADR-0008](../architecture/decisions/0008-history-capture-for-audio-alignment.md) is
-**Needs discussion** on exactly that, so this feature cannot be built without
-answering it — a year in review silently establishes "we keep everything for at least
+None has been decided, so this feature cannot be built without answering it — a year in
+review silently establishes "we keep everything for at least
 a year" as policy (open question 4).
 
 **Decided: the framing is positive throughout.** The purpose is building better
@@ -603,9 +601,8 @@ days are already organised around, and it is right often enough.
 2. **What is the default goal when someone tracks a collection themselves?** No goal
    is the safe answer — tracking then means "remember my place" — but it is not stated.
 3. **What is the retention period?** The year in review requires a year of data, and
-   nothing in this project has established one.
-   [ADR-0008](../architecture/decisions/0008-history-capture-for-audio-alignment.md)
-   is undecided on exactly this, so building the review answers it by default.
+   nothing in this project has established one, so building the review answers it by
+   default.
 4. **Is the year in review shareable?** Shareability is the point of every product
    this borrows from, and here it is a statement about someone's religious practice.
    Also: what does it show for someone who tracked nothing?

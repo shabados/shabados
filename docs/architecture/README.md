@@ -1,8 +1,7 @@
 # Architecture
 
 Monorepo layout, dependency graph, build conventions, release model. Deviating
-from this is a structural decision, not a local one. For *why*, and for what is
-undecided, see [`decisions/`](decisions/).
+from this is a structural decision, not a local one.
 
 ## Layout: flat taxonomy, wrappers only at ≥2 members
 
@@ -14,14 +13,13 @@ siblings, so they sit at root rather than inside an invented `data/` or `assets/
 Add the wrapper the day a second member arrives — a wrapper around one thing is pure
 indirection.
 
-**`apps/` vs `projects/`** ([ADR-0015](decisions/0015-apps-vs-projects.md)):
+**`apps/` vs `projects/`**:
 `apps/` is the Shabad OS product's shells only — `presenter`, `ios`, `android`,
 `web` — sharing `packages/design`, `packages/gurmukhi`, and `docs/requirements/`.
 `projects/` holds standalone tools that support the work without being a shell of
 the product — today just `library`, an Electron app for dewarping scanned pages
 that the `database` component's review process uses. Don't confuse it with
-[ADR-0012](decisions/0012-journeys-replace-viewing-history.md)'s "Library" feature
-inside the product itself; same word, unrelated.
+the "Library" feature inside the product itself; same word, unrelated.
 
 **`apps/presenter` is the exception, deliberately.** The migration imported each
 repo's default branch, and presenter's `main` is still its pre-rewrite v2 layout:
@@ -58,12 +56,12 @@ packages/design (tokens.md, icons.md) — generates DesignTokens/AppIcons into
           apps/ios, apps/android; apps/web does not consume it yet
 brand — assets only, not a code dependency
 
-apps/ios, apps/android — platform apps, not scaffolds (ADR-0014). They bundle a
+apps/ios, apps/android — platform apps, not scaffolds. They bundle a
   generated corpus slice (database/scripts/export-bundled-banis.ts) and the
   released Sant Lipi font; both use packages/gurmukhi directly (a Swift package on
-  iOS, generated Kotlin bindings on Android). Neither has a shared core to consume — ADR-0010 is undecided.
+  iOS, generated Kotlin bindings on Android). Neither has a shared core to consume.
 
-projects/library (apps/library until ADR-0015) — Electron desktop tool for
+projects/library (formerly apps/library) — Electron desktop tool for
   dewarping scanned pages; no deps on anything above.
 ```
 

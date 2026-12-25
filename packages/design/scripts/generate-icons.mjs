@@ -8,7 +8,7 @@
 // runs from apps/build.sh on a machine that may have no JS toolchain, and a
 // generator that cannot run is a generator that gets bypassed.
 //
-// Why generated rather than a table in a document (ADR-0013): one semantic name maps
+// Why generated rather than a table in a document: one semantic name maps
 // to N platform values, and prose cannot check anything. This can, and does — a
 // missing SF Symbol renders as nothing at all, which is a blank button in front of a
 // congregation, so the availability check below is the reason the file exists.

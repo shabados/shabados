@@ -1,7 +1,6 @@
 # Shell parity
 
-**Feature parity is the target; interaction parity is not**
-([ADR-0014](architecture/decisions/0014-one-app-three-shells.md)). This tracks the
+**Feature parity is the target; interaction parity is not**. This tracks the
 first, shell by shell, so an agent can tell in one table whether a requirement is
 built anywhere, everywhere, or nowhere — without reading each app's source to find
 out. It says what exists in code today, checked against that code. **Not a target
@@ -32,8 +31,7 @@ Legend: ✅ built · — not started · 🚧 partial (say what's missing in the 
 **Still to decide:** whether Android's icons should follow the text size, as iOS's Lucide
 icons do. Android's norm is that they don't.
 
-**Web** means the shell [ADR-0014](architecture/decisions/0014-one-app-three-shells.md)
-describes — Windows Store, Flatpak, browser — which hasn't started. The existing `apps/web` is v2 and is out of scope here
+**Web** means a web version for the Windows Store, Flatpak and the browser, which hasn't started. The existing `apps/web` is v2 and is out of scope here
 until it's replaced.
 
 **Kotlin's reader is a separate implementation, not a port of Swift's** — the two
@@ -41,6 +39,4 @@ agree on every row above because each was built against the requirement, and the
 differ where the platform does: Controls is a popover on iOS and a bottom sheet on
 Android, same requirement, different mechanism.
 Anything ✅ in one column needs its own implementation in the other, not a
-shared-code assumption;
-[ADR-0010](architecture/decisions/0010-shared-core-across-platforms.md) (core scope)
-is still undecided.
+shared-code assumption.

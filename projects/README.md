@@ -1,7 +1,7 @@
 # Projects — start here
 
 **Standalone tools that support the work without being a shell of the Shabad OS
-product** ([ADR-0015](../docs/architecture/decisions/0015-apps-vs-projects.md)).
+product**.
 That is the whole test, and it cuts both ways:
 
 - Not `apps/` — a project doesn't render Shabad OS itself, so it has no claim on
@@ -26,7 +26,7 @@ incidental to what qualifies it, not the reason.
 
 `about` — a project for what is currently footer/legal content on shabados.com
 (privacy policy, support pages), addressable independently once `apps/web` becomes
-the ADR-0014 web shell rather than the marketing site it is today. Named here so
+the web version of Shabad OS rather than the marketing site it is today. Named here so
 the shape is obvious when someone starts it; not scoped or decided.
 
 ## If a second project needs to share something

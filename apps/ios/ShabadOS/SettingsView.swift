@@ -6,7 +6,7 @@ import UIKit
 /// by the ✕ at its top right. Its items are menus in groups without labels; below the
 /// first group, the appearance picker.
 ///
-/// **A `NavigationStack` here, as in the viewer** (ADR-0018).
+/// **A `NavigationStack` here, as in the viewer**.
 struct SettingsView: View {
   @Environment(\.dismiss) private var dismiss
 

@@ -249,8 +249,7 @@ no text changes, so it does not go through citation-backed review.
 key itself — the SQLite artifact must still rebuild byte-identical from a given
 commit (CLAUDE.md).
 
-**Sequencing.** Do it before the protocol schema is pinned
-([ADR-0009](../../docs/architecture/decisions/0009-requirements-are-the-contract.md)),
+**Sequencing.** Do it before the protocol schema is pinned,
 or the wrong names are frozen into the wire contract and the rename stops being
 cheap.
 
@@ -379,7 +378,8 @@ compute pronunciations from `packages/gurmukhi`'s `transcribe(input, script)`, w
 offers exactly three schemes
 ([display-controls.md](../../docs/requirements/display-controls.md#pronunciations)).
 So the live question is not whether to keep the v2 column but whether to ever
-reintroduce one; ADR-0005's derived-not-stored reasoning applies unchanged.
+reintroduce one. Anything that can be worked out from the text should be, rather than stored by
+hand.
 
 ## 4. Validators to add
 

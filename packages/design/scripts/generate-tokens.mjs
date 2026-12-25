@@ -8,7 +8,7 @@
 // on a machine that may have neither bun nor a JS toolchain set up, and a generator
 // that cannot run is a generator that gets bypassed.
 //
-// The apps share no code (ADR-0010 is undecided), so without this the same decision
+// The apps share no code, so without this the same decision
 // gets written twice and drifts. Anything both apps must agree on belongs here.
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'

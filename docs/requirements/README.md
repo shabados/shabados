@@ -20,7 +20,7 @@ page says, treat that as shipped behaviour and keep it.
 
 ## Why this is separate from `protocol/`
 
-Two things with different lifetimes ([ADR-0009](../architecture/decisions/0009-requirements-are-the-contract.md)):
+Two things with different lifetimes:
 
 - **Behavioural requirements** (here) — stable across rewrites; these get re-read
   in ten years by whoever refactors onto whatever is native then.

@@ -22,8 +22,7 @@ usually joining someone else's session, and because hosting on a phone has real
 costs to opt into.
 
 **Enabling hosting on iOS requires explanation, not just a toggle.** It only works
-while the app is foregrounded and the display is on
-([ADR-0011](../architecture/decisions/0011-distribution-channels.md)). Turning it
+while the app is foregrounded and the display is on. Turning it
 on must say plainly that the screen stays awake, that switching apps disconnects
 everyone, and what the battery cost is — rather than silently enabling something
 that fails ten minutes into a programme. While hosting, the state must be visible
@@ -40,8 +39,7 @@ experience is: open the app, see the other device by name, tap it.
 2. **QR code** — the host displays a code, the client scans and joins. Covers
    networks where mDNS is blocked, and is faster than reading a name off a list
    when several devices are present.
-3. **Relay** — `relay.shabados.com`, for clients not on the same subnet
-   ([ADR-0003](../architecture/decisions/0003-relay-transport.md)).
+3. **Relay** — `relay.shabados.com`, for clients not on the same subnet.
 4. **Manual address entry** — always available, never the thing a user is expected
    to reach for.
 
@@ -57,7 +55,7 @@ advertised simultaneously; this is about which is presented first.
 
 ## Control requires a PIN; viewing does not
 
-From [ADR-0003](../architecture/decisions/0003-relay-transport.md): local viewing
+Local viewing
 stays unauthenticated — that openness is the feature. Taking **control** requires
 a PIN. This is the first time the app distinguishes the two privilege levels.
 
@@ -81,7 +79,7 @@ a PIN. This is the first time the app distinguishes the two privilege levels.
 5. **Can a session survive host loss?** If a hosting phone backgrounds, everyone
    drops. Does the session end, can another device assume the host role, or do
    clients reconnect when it returns? Interacts with
-   [ADR-0004](../architecture/decisions/0004-concurrent-line-control.md).
+   how two controllers share a session.
 6. **Can two hosts exist on one network?** Two halls, two programmes, one Wi-Fi.
    Discovery must not make joining the wrong one easy.
 7. **How is the PIN presented and entered?** Displayed on the host, typed on the

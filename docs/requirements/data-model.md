@@ -429,7 +429,7 @@ Not hierarchical with each other; they do not share boundaries.
 - **Line-groups** — the primary container; a shabad is a kind of line-group. Owns
   the ordering of its line IDs *and* the **block structure** of those lines (which
   are manglacharan, which belong to pauri 1, which to rahao 1 —
-  [navigation.md](navigation.md), [ADR-0005](../architecture/decisions/0005-line-type-derived-not-stored.md)).
+  [navigation.md](navigation.md)).
   Block structure is therefore a property of the line-group, not of the line in
   isolation: the same line may sit in different line-groups across assets, and its
   block position is defined by the group it is in.

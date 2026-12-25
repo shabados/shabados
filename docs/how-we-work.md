@@ -43,6 +43,11 @@ approval says an agent may.
 would be hard to remove, counts as a hard-to-undo decision. Don't route around a
 library or a schema change just to avoid asking. Propose it.
 
+**There is no separate log of decisions.** Old decisions pile up, and get read as rules long
+after their reasons have gone. So the why goes beside the thing it explains: a principle in
+the README, a rule in the doc that owns the area, a comment in the code. The options we
+weighed stay in the pull request.
+
 ## Pull requests
 
 Everything lands through a pull request, experiments and docs included, so there is no
@@ -184,8 +189,7 @@ Sojhi is the name our agent goes by wherever people meet it.
 
 ## Existing material
 
-The requirements in `docs/requirements/`, the ADRs in
-`docs/architecture/decisions/`, `docs/interaction.md`, `docs/parity.md` and
+The requirements in `docs/requirements/`, `docs/interaction.md`, `docs/parity.md` and
 `docs/presenter-capabilities.md` were written before this way of working. Product is
 being thought through again from scratch, and these are reviewed with the
 maintainers.

@@ -7,12 +7,11 @@ and the gestures between them. What the text itself looks like is
 [journeys.md](journeys.md).
 
 **Layer note.** This is **layer 1** — what must be observably true, on every
-platform ([ADR-0013](../architecture/decisions/0013-three-layers-of-specification.md)).
+platform.
 It carries no gesture names, no icon names, and no framework names; those are
 [interaction.md](../interaction.md) and [`packages/design/icons.md`](../../packages/design/icons.md).
 
-**Scope note.** This is the app on every platform, not a mobile-only design
-([ADR-0014](../architecture/decisions/0014-one-app-three-shells.md)). `apps/ios` and
+**Scope note.** This is the app on every platform, not a mobile-only design. `apps/ios` and
 `apps/android` are the real apps and work goes into them directly; the web codebase
 and the TV builds render the same features through different input models
 ([interaction.md](../interaction.md#interactions)).
@@ -57,8 +56,7 @@ in its `.automatic` style.
 The web is to behave the same way. **Which one is decided by the device, not the
 width**: every other iPhone, in portrait and landscape, keeps the sliding viewer
 above; iPad, and the Duo on either display, have the sidebar. A window that
-shrinks to an iPhone's width does not turn into the iPhone's shell
-([ADR-0018](../architecture/decisions/0018-ios-the-platforms-own-shell-and-toolbar.md)).
+shrinks to an iPhone's width does not turn into the iPhone's shell.
 
 - **Opening it moves the viewer over and narrows it; it never covers it.** There
   is no overlay ("unpinned") form and no edge to tap.
@@ -90,7 +88,7 @@ awake while reading with the panel open
 ([below](#the-screen-stays-awake-while-content-is-read) says no sidebar may be
 open); Android tablets.
 
-**Controls is not a sidebar** ([ADR-0016](../architecture/decisions/0016-controls-and-the-viewers-bar.md)):
+**Controls is not a sidebar**:
 it is the platform's own container for options opened from a button — a popover on
 iOS and iPadOS, a modal bottom sheet on Android ([Controls](#controls)).
 
@@ -144,8 +142,7 @@ to work to do it.
 
 **Which gestures exist is a platform judgement, not a requirement.** Web has no
 horizontal swipe and does not gain one; the header button alone satisfies this.
-[interaction.md](../interaction.md#interactions) has the per-platform answers
-([ADR-0013](../architecture/decisions/0013-three-layers-of-specification.md)).
+[interaction.md](../interaction.md#interactions) has the per-platform answers.
 
 **One Journeys button, on the viewer** (2026-10-15). While Journeys is open the
 viewer's edge stays in view, and the button with it; tapping it, or anywhere on that
@@ -178,7 +175,7 @@ never also taps a line.
 **Where a gesture exists it competes with pinch-to-zoom**
 ([display-controls.md](display-controls.md#zoom)), and with a long press on a line
 once one opens its menu ([display-controls.md](display-controls.md#copying)). There
-is no text selection to compete with (ADR-0017). Each conflict must be resolved
+is no text selection to compete with. Each conflict must be resolved
 deliberately rather than by whichever recogniser happens to win. The
 platform-specific collisions — system back-swipe, gesture navigation — are in
 [interaction.md](../interaction.md#open-questions).
@@ -217,8 +214,8 @@ are shown.
 
 ### The bars follow the scroll
 
-Decided 2026-11-09 ([ADR-0016](../architecture/decisions/0016-controls-and-the-viewers-bar.md));
-on iOS, 2026-11-10 ([ADR-0018](../architecture/decisions/0018-ios-the-platforms-own-shell-and-toolbar.md)).
+Decided 2026-11-09;
+on iOS, 2026-11-10.
 
 - **The viewer's bar holds Journeys at the left, the title in the middle, Controls
   at the right.** **The title is always a glass pill floating on the text**, as
@@ -510,8 +507,7 @@ there is a use case for one**, which there is not yet.
 
 ## Controls
 
-**The platform's own container for options opened from a button**
-([ADR-0016](../architecture/decisions/0016-controls-and-the-viewers-bar.md)): **a
+**The platform's own container for options opened from a button**: **a
 popover on iOS and iPadOS**, pointing at the Controls button, on iPhone too and in
 either orientation; **a modal bottom sheet on Android**, with Material's default dim,
 always at its contents' full height. Either way the reader stays in view behind it,

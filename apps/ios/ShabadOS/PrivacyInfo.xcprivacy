@@ -5,7 +5,7 @@
   "required reason" API without declaring why. The reader's settings use
   @AppStorage, which is UserDefaults; CA92.1 is "read and write data only this
   app can access". Nothing is collected or tracked, matching the listing's
-  "Data Not Collected". If telemetry is ever added (ADR-0007), this file and the
+  "Data Not Collected". If telemetry is ever added, this file and the
   App Privacy answers in App Store Connect must change together.
 -->
 <plist version="1.0">

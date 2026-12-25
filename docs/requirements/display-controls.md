@@ -17,8 +17,7 @@ mobile apps persist reader font size, pauses, pronunciations and ratio** (Androi
 since 2026-10-14 for size, 2026-10-15 for the rest;
 [the keys](../../apps/ios/FINDINGS.md#saved-settings)).
 
-**Controls are per-device**, matching the display config in
-[ADR-0002](../architecture/decisions/0002-view-modes-and-overlay-endpoints.md).
+**Controls are per-device**, like Presenter's display settings.
 They are not part of the corpus and not synced by anything specified so far.
 
 **A control that a composition cannot honour is not unset.** If a chosen
@@ -310,7 +309,7 @@ alone.** Two additional conditions, either satisfies:
   raag/author/form marker words (`ਛੰਦ`, `ਮਹਲਾ`, `ਮਃ`, `ਰਾਗੁ`, `ਪਾਤਿਸਾਹੀ`, `ਸਲੋਕ`,
   `ਸਵੈਯਾ`, `ਦੋਹਰਾ`, `ਚੌਪਈ`, and others), substring-matched. **This reintroduces a
   vocabulary** — the thing the legacy web app's list, further down this section,
-  was treated as "a Unicode list of the same shape [ADR-0005] undid" — deliberately,
+  was rejected for, being v2's hardcoded patterns over again — deliberately,
   and differently: that list was
   the *sole* mechanism, tuned to maximise recall (it still only caught 48% of real
   openings); this one is a *precision gate* layered on the structural rule,
@@ -393,8 +392,8 @@ chhand names — and an *exact* list of about thirty whole strings including `�
 `ਦੋਹਰਾ ॥`, `ਅਸਟਪਦੀ ॥`, `ਰਾਗ ਮਾਲਾ ॥`.
 
 **Treat the list as evidence of which words to check, not as the design to
-copy wholesale.** [ADR-0005](../architecture/decisions/0005-line-type-derived-not-stored.md)
-removed v2's 39 hardcoded ASCII title patterns and moved line typing into
+copy wholesale.** The aim is to replace
+v2's 39 hardcoded ASCII title patterns with line typing in
 `packages/gurmukhi`, generated into the corpus at build time — a *sole*,
 recall-tuned Unicode list of the same shape would undo that. `HEADING_WORDS`
 isn't that: it's a precision gate on top of a structural rule, every entry
@@ -450,8 +449,7 @@ the verse text it closes but not yet classified by which form it belongs to.
 
 **Naming collision.** `Mode` here means a *rendering density* and its values include
 `presenter`.
-[ADR-0002](../architecture/decisions/0002-view-modes-and-overlay-endpoints.md)
-already uses "view mode" for addressable surfaces (`/view/presenter`,
+"View mode" is also used for addressable surfaces (`/view/presenter`,
 `/view/screenreader`). These are different axes that share a word and a value. See
 open question 1.
 
@@ -569,9 +567,8 @@ Verified against `apps/web/src/components/line/line.tsx` and the corpus, where t
 markers appear inline in `type = "primary"` text.
 
 **The markers are stripped whether or not this control is on.** They are editorial
-markup for interpreters, not part of the text. This restates
-[ADR-0006](../architecture/decisions/0006-features-removed-in-redesign.md), which
-removed the *option to display vishraam symbols* while keeping the colours and the
+markup for interpreters, not part of the text. The plan is to
+drop v2's *option to display vishraam symbols* while keeping the colours and the
 strip-on-render rule.
 
 **Both halves already exist in `packages/gurmukhi`.** `detect(input, features)`
@@ -841,8 +838,7 @@ other way to change size — that would turn an accessibility setting into a tra
 
 **Tapping a line scrolls it to the top of the viewer and confirms which one was
 tapped**, visibly, in whatever way is native to the platform
-([ADR-0013](../architecture/decisions/0013-three-layers-of-specification.md):
-the confirmation is the requirement, the mechanism is layer 2). For someone who
+(the confirmation is the requirement; the mechanism is each platform's). For someone who
 has lost their place, or is following along with a sangat reading aloud, this is
 the fastest way back in sync — faster than the scrollbar, and with no separate
 "find my place" control to build.
@@ -874,10 +870,9 @@ other row is.
 
 ### Copying
 
-**No free text selection in the reader, on any platform**
-([ADR-0017](../architecture/decisions/0017-copy-by-line-not-free-text-selection.md),
-2026-11-10). No long press that selects, no drag handles, no loupe, no select-all
-over the reader's text. On the web, reader text is `user-select: none`.
+**No free text selection in the reader, on any platform** (2026-11-10): selection
+handles got in the way of pinching, and could select half a line. No long
+press that selects, no drag handles, no loupe, no select-all over the reader's text. On the web, reader text is `user-select: none`.
 
 **Copying is by whole lines**: a line's context menu, holding Copy, or a select mode
 in which whole lines are picked and then copied. What is copied follows the copy
@@ -993,7 +988,7 @@ it (2026-11-09, [reading-shell.md](reading-shell.md#controls)).
 
 ## Open questions
 
-1. **`Mode` versus ADR-0002's view modes.** Two axes both called "mode", both with a
+1. **`Mode` versus view modes.** Two axes both called "mode", both with a
    value named `presenter`. Rename before either reaches a protocol message.
 2. **In Presenter, what exactly is truncated?** Read here as the top line's Variorum
    fields, with Gurbani never truncated. Confirm — and if a *pronunciation* may be
@@ -1021,8 +1016,7 @@ it (2026-11-09, [reading-shell.md](reading-shell.md#controls)).
     defining colours of its own, so it is now the sole remaining source of drift.
 11. **What happens to controls the web app has and this document does not mention** —
     `Notes`, `Slideshow`, `Fullscreen`? Their absence is **not** a decision to remove
-    them; per CLAUDE.md that belongs in an ADR
-    ([ADR-0006](../architecture/decisions/0006-features-removed-in-redesign.md)).
+    them; that needs a maintainer's yes.
 12. *(Settled: Continuous disables Pauses — see [Continuous](#continuous).)*
 13. **When variants arrive, are they a Variorum field or a different surface?** The
     target shape shows textual variants *alongside* the line with year and asset
