@@ -567,9 +567,8 @@ Verified against `apps/web/src/components/line/line.tsx` and the corpus, where t
 markers appear inline in `type = "primary"` text.
 
 **The markers are stripped whether or not this control is on.** They are editorial
-markup for interpreters, not part of the text. The plan is to
-drop v2's *option to display vishraam symbols* while keeping the colours and the
-strip-on-render rule.
+markup for interpreters, not part of the text. v2 also has an
+*option to display vishraam symbols*; whether the new Presenter keeps it is undecided.
 
 **Both halves already exist in `packages/gurmukhi`.** `detect(input, features)`
 returns `FeatureMatch { feature, start, end }` with **character** indices — directly

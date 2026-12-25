@@ -243,7 +243,7 @@ classifications come from **hardcoded ASCII string lists**
 Linked from no UI, absent from the docs, and duplicating — inconsistently — what
 `typeId` was supposed to answer. **Its users need the whole shabad in Gurmukhi
 only, to read ahead and sing while the display stays on the current line**, which
-is why it is re-implemented as a view mode rather than dropped.
+is why the new Presenter should still offer it, in whatever form.
 
 ## 13. Copy to clipboard
 
@@ -311,8 +311,8 @@ mistake" — the data-correction on-ramp.
 ## 17. Wire surface
 
 The de-facto protocol. v2 has no spec; this is the starting point for writing one
-([protocol/](protocol/)), not a substitute — several messages encode decisions
-being reversed.
+([protocol/](protocol/)), not a substitute — several messages encode choices
+we may not repeat.
 
 ```
 GET  /heartbeat            -> "alive"
