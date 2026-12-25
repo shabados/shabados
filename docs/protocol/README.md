@@ -21,9 +21,11 @@ transport-specific belongs here.
   payload shape, and when it is sent. Backed by JSON Schemas with fixtures.
 - **Session state model** — what a session owns, what is broadcast on connect,
   what a late-joining client receives.
-- **Concurrency rules** — the proposal so far:
-  absolute ids, idempotent activation within a window, the server's broadcast is
-  authoritative. Contract, not implementation detail.
+- **Concurrency rules** — the proposal so far: commands name the line they want, never
+  "next", so two people pressing at once land on the same line. A controller works out the
+  next line from its own position, not the last one the server confirmed, or a fast double
+  press is lost on a slow connection. The server's broadcast always wins, and the projected
+  display only ever shows what the server confirmed.
 - **Reconnection and resync**, including the sequence-id question reconnection
   raises on any transport.
 - **Addressing** — view modes and named overlay routes,
@@ -35,7 +37,7 @@ transport-specific belongs here.
 
 Do not write this spec by transcribing v2's messages
 ([presenter-capabilities.md §17](../presenter-capabilities.md) catalogues them).
-Several encode decisions being reversed — closed captions, the single global
-overlay, the four duplicated language configurations. Write the contract from
+Several encode choices we may not repeat, such as the single global overlay and the four
+duplicated language configurations. Leaving a feature out needs a maintainer's yes. Write the contract from
 what the new Presenter needs, and use the v2 catalogue only to check that nothing real
 got dropped.

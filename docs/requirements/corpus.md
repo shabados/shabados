@@ -28,7 +28,7 @@ and both large tables are exactly what a given user may never open:
 
 A base of lines plus one translation is plausibly **~20 MB rather than 151 MB**,
 before any other decision. Corpus size is the constraint that drives every
-distribution question; the compiled core is 2–5 MB against it.
+distribution question; the app's own code is small beside it.
 
 ## Modular corpus
 
