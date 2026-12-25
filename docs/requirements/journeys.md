@@ -1,9 +1,7 @@
 # Journeys
 
 Draft, 2026-09-03. Specified by the author; open questions at the end are blocking.
-**Layer 1** — platform-neutral
-([ADR-0013](../architecture/decisions/0013-three-layers-of-specification.md)).
-Structural rationale: [ADR-0012](../architecture/decisions/0012-journeys-replace-viewing-history.md).
+Platform-neutral.
 
 Counterpart: [library.md](library.md) is where you *find* something — collections,
 bookmarks, assets. This is what you *did*.
@@ -110,10 +108,9 @@ better outcome.
    diwan.
 2. **Reading pace** — intervals between activations
    ([library.md](library.md#goals)).
-3. **Audio alignment** —
-   [ADR-0008](../architecture/decisions/0008-history-capture-for-audio-alignment.md)
-   wants precisely this timeline and is **Needs discussion** on consent and
-   retention. Building export first decides both by default (open question 7).
+3. **Audio alignment** — matching a recording to what was on screen needs precisely
+   this timeline, and consent and retention for it are undecided. Building export first
+   decides both by default (open question 7).
 
 ### What goes on it
 
@@ -316,11 +313,9 @@ continue affordance.
 6. **What is a "user" in a shared journey?** Attribution implies identity, and nothing
    in this app has one. A name typed per share, an account, and a device are three
    answers with three privacy stories.
-7. **Who owns the timeline?** It is the same record
-   [ADR-0008](../architecture/decisions/0008-history-capture-for-audio-alignment.md)
-   wants for audio alignment, and that ADR is undecided on consent and retention. Read
-   history across years makes this more pressing, not less. Related:
-   [ADR-0007](../architecture/decisions/0007-telemetry.md).
+7. **Who owns the timeline?** It is the same record audio alignment needs, and
+   consent and retention for that are undecided. Read
+   history across years makes this more pressing, not less.
 8. **Is attribution optional, and at what granularity?** Per entry, per share, or per
     person.
 9. **Is `journey` the word, everywhere?** Recommended: one word, in code and in copy.

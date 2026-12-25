@@ -23,7 +23,7 @@ sandboxed shell stops it, and it says so.
 
 ## What is shared, and how
 
-There is no shared core (ADR-0010 undecided), so anything both apps must agree on
+There is no shared core, so anything both apps must agree on
 is **generated from one source** rather than written twice:
 
 | Source | Generator | Emits |
@@ -91,8 +91,7 @@ publishes a new app and forfeits the listing.**
 
 Both stores say **no data collected**, and it is true: no network, no permissions, no
 SDKs. The [privacy policy](https://www.shabados.com/privacy/) says the same. Anything that
-changes this has to change all of them in the same release
-([ADR-0007](../docs/architecture/decisions/0007-telemetry.md)).
+changes this has to change all of them in the same release.
 
 ## Toolchain traps
 

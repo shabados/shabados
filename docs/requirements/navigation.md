@@ -14,8 +14,7 @@ bespoke code.
 
 The replacement is structural: **a composition is made of blocks**, blocks are
 derived from the text, and navigation addresses blocks. Depends on line-type
-classification being trustworthy
-([ADR-0005](../architecture/decisions/0005-line-type-derived-not-stored.md)).
+classification being trustworthy.
 
 **Block types:** **manglacharan** (introductory lines, usually neither read nor
 sung — `ik oankar satgur prasad`, `mehla 1`); **pauri** (a block terminating in a
@@ -147,8 +146,7 @@ block may move it.**
    overlap, or partition the line list exclusively? Related to question 1.
 8. **Do banis get blocks?** Banis are assembled across shabads, so block boundaries
    may not align with source structure. This is where v2's bani special-casing
-   lived, so it needs an answer rather than an inheritance
-   ([ADR-0005](../architecture/decisions/0005-line-type-derived-not-stored.md)).
+   lived, so it needs an answer rather than an inheritance.
 9. **What happens with a composition that has no detectable blocks?** Presumably
    flat line addressing — confirm, and confirm it is distinguishable from a
    composition whose blocks failed to classify.

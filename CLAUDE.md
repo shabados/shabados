@@ -67,7 +67,7 @@ future. If one seems to block good work, propose a change; don't work around it.
 
 ## Existing material
 
-The requirements, ADRs and platform notes in `docs/` were written before this way of
+The requirements and platform notes in `docs/` were written before this way of
 working, and product is being thought through again from scratch. Treat them as raw
 material, not constraints: respect what has shipped, use what helps, and don't stop
 for their open questions. When you build against one of them, or contrary to it, say so

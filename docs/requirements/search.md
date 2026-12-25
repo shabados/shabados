@@ -33,8 +33,7 @@ gets much more expensive once the app starts storing IDs in bookmarks and shares
 
 **Why one box.** Search scoped per surface means the same query gives different
 answers depending on where it was typed, and no way to see that is what happened.
-[ADR-0006](../architecture/decisions/0006-features-removed-in-redesign.md) already
-collapsed per-view language toggles for the same reason: several places to configure
+Per-view language toggles are to be collapsed for the same reason: several places to configure
 one thing is several places for them to disagree.
 
 **A search result may carry a preset** — a *search preset*, applied when no bookmark
@@ -148,8 +147,7 @@ differ most. Remote results carry canonical IDs too, so they collapse the same w
 ## Non-requirements
 
 - Search results do **not** carry their own translation or transliteration
-  configuration. That was v2 behaviour and is removed
-  ([ADR-0006](../architecture/decisions/0006-features-removed-in-redesign.md)).
+  configuration. That was v2 behaviour and is removed.
 
 ## Open questions
 

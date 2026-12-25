@@ -185,7 +185,7 @@ struct ReaderShell: View {
     // Swiped down or closed by its ✕, back to the viewer: opened by a long press on
     // the Controls button, or from Controls on iPad (`ControlsButton`).
     .sheet(isPresented: $settingsShown) { SettingsView() }
-    // The status bar is never hidden (ADR-0018): the system minimizes its toolbar
+    // The status bar is never hidden: the system minimizes its toolbar
     // but not the status bar, and one hidden by a rule of our own beside it fell out
     // of step; in Split View on the Duo the app may have none, and hiding it flickered.
     // On opening only (chosen 2026-10-16).
@@ -444,7 +444,7 @@ struct ReaderShell: View {
 
   /// The card's viewer, in a stack for the system's toolbar (`ViewerBarHost`). UIKit's
   /// bar once recomputed its safe area as the card slid aside (2026-10-16); it slid
-  /// cleanly on iOS 26 and 27 (ADR-0018).
+  /// cleanly on iOS 26 and 27.
   private var cardViewer: some View {
     NavigationStack { viewer }
   }
@@ -767,8 +767,8 @@ struct JourneysButton: View {
   }
 }
 
-/// **The viewer's bar: the system's toolbar, at the top, on every device**
-/// (ADR-0018). Journeys at the left, the title in the middle, `trailing` at the right.
+/// **The viewer's bar: the system's toolbar, at the top, on every device.**
+/// Journeys at the left, the title in the middle, `trailing` at the right.
 ///
 /// **The title is always our pill (`TitlePill`), never the bar's own title**, with
 /// the toolbar's shared glass behind it turned off, so it is one glass pill on the

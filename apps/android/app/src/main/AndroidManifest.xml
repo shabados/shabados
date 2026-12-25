@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- No permissions, deliberately. The app is fully offline: bundled corpus,
-         bundled font, no network, no telemetry. Connect (ADR-0011) will need
+         bundled font, no network, no telemetry. Connect will need
          local-network access later; declaring it before a feature uses it only
          invites review questions. -->
 

@@ -496,7 +496,7 @@ struct BaniReaderView: View {
                 // which waits for any long press on the row to be ruled out
                 // before it fires; that read as lag on the highlight. A
                 // simultaneous gesture doesn't wait. (The long press then was
-                // text selection's, since removed (ADR-0017); a context menu
+                // text selection's, since removed; a context menu
                 // on a line would bring one back.)
                 //
                 // `SpatialTapGesture`, not plain `TapGesture` — a
@@ -542,8 +542,8 @@ struct BaniReaderView: View {
         // Nothing scrolls during a pinch: the pinch alone decides where the text is
         // (`pinchBegan`).
         .scrollDisabled(pinchBaseline != nil)
-        // **The system's own edge effect at the top, in its automatic style**
-        // (ADR-0018): on iOS 27 a band behind the toolbar while it is up, and a
+        // **The system's own edge effect at the top, in its automatic style**:
+        // on iOS 27 a band behind the toolbar while it is up, and a
         // soft blur behind the status bar alone while it is minimized. **Never a
         // style of our own**: a set `.soft` or `.hard` covers the bar's held place
         // even while it is minimized (2026-11-10). A blur of our own sized to the
@@ -1207,7 +1207,7 @@ private struct LineText: View {
     .padding(.top, isTitle && !precededByTitle ? size * Title.spaceBefore : 0)
     .padding(.bottom, isTitle ? size * Title.spaceAfter : 0)
     .opacity(line.isColophon ? Self.colophonOpacity : 1)
-    // No `.textSelection`: there is no free text selection (ADR-0017). Its long
+    // No `.textSelection`: there is no free text selection. Its long
     // press started selections mid-pinch, with handles over the text.
   }
 }
