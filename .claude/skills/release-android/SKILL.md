@@ -25,9 +25,10 @@ What is the same for both stores is in [apps/README.md](../../../apps/README.md#
    the actual deprecation pressure here.
 5. **Rebuild `packages/gurmukhi`**: `cd packages/gurmukhi && mise run android`.
    `apps/build.sh` only builds it when it is missing, not when it is out of date.
-6. **Build the bundle Play takes**: `cd apps/android && ./gradlew bundleRelease`. Then try
-   a release build on a phone, because it can crash where a debug build doesn't
-   ([why, and how to install one](../../../apps/android/FINDINGS.md#speed-and-release-builds)).
+6. **Build the bundle Play takes**: `cd apps/android && ./gradlew bundleRelease`.
+7. **Try a release build on a phone**, because it can crash where a debug build doesn't.
+   `./apps/build.sh android release` makes the APK
+   ([why, and how to install it](../../../apps/android/FINDINGS.md#speed-and-release-builds)).
 
 ## Signing
 
