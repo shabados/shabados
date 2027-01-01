@@ -3,8 +3,8 @@
 Known data and schema work, ordered by whether it corrupts output today. Findings
 are measured against `collections/` at the commit noted; re-measure before acting.
 
-Text corrections go through the citation-backed review process, never through code
-([CLAUDE.md](../../CLAUDE.md), "Not your call"). This file records *what* needs
+Text corrections go through the citation-backed review process, never through code.
+This file records *what* needs
 fixing and *how it is detected*, not what the correct text is.
 
 ## 1. Correctness — wrong output today

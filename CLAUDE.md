@@ -55,6 +55,9 @@ future. If one seems to block good work, propose a change; don't work around it.
   rahao and block structure, transliteration rules, bani composition: if no doc in
   this repo states the rule, ask. A plausible wrong rule gets built on and is far
   worse than an open question. This is one of the few places you stop and ask.
+- **Use respectful terms for Gurbani and the Guru**, in code and variable names as much
+  as in what people read. Many Sikhs regard the Sri Guru Granth Sahib as a living Guru, so
+  never call it a book.
 - **The database builds the same every time.** The same commit gives a byte-identical
   file, so no timestamps, autoincrement IDs or unordered
   iteration in the build. The checks build it twice.

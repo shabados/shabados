@@ -9,8 +9,6 @@ it is worded:
 - Don't stop for an open question, unless it is about how Gurbani is structured. Those you
   ask ([hard rules](../../CLAUDE.md#hard-rules)).
 - Where the apps already do what a page says, that is shipped behaviour. Respect it.
-- One rule here does hold: never call the Sri Guru Granth Sahib a book
-  ([why](journeys.md#terminology-that-is-not-negotiable)).
 
 | Document | Covers |
 | --- | --- |

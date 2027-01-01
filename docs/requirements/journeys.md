@@ -6,11 +6,10 @@ Platform-neutral.
 Counterpart: [library.md](library.md) is where you *find* something — collections,
 bookmarks, assets. This is what you *did*.
 
-## Terminology that is not negotiable
+## Terminology
 
-**Never call the Sri Guru Granth Sahib a book**, in code, in copy, or in a variable
-name. Many Sikhs regard the SGGS as a living Guru, and "book" is not a neutral
-technical word to them. Progress copy needs a generic term for a complete work and it
+**Never call the Sri Guru Granth Sahib a book**
+([hard rules](../../CLAUDE.md#hard-rules)). Progress copy needs a generic term for a complete work and it
 must not be `book` — **work**, **volume**, **reading** (open question 10).
 
 ## The model, in browser terms
@@ -322,6 +321,6 @@ continue affordance.
     `Session` is the more accurate model word and `journey` the better UI word; using
     both guarantees a permanent translation step.
 10. **What is the generic term for a complete work?** Needed for progress copy.
-    **Not `book`** — see [Terminology](#terminology-that-is-not-negotiable).
+    **Not `book`** — see [Terminology](#terminology).
 11. **What is the share size bound?** A completed sehaj paath is tens of thousands of
     timeline entries. That is a file, not a link, and not a QR code.
