@@ -43,7 +43,7 @@ beforeAll(() => {
     mkdirSync(join(dir, folder), { recursive: true })
   writeFileSync(join(dir, 'scripts/publish.sh'), readFileSync(join(root, 'scripts/publish.sh')))
   writeFileSync(join(dir, 'scripts/release-version.ts'), `console.log('${version}')`)
-  for (const file of [gem, wheel, `gurmukhi-${version}.tgz`]) writeFileSync(join(dir, 'out', file), '')
+  for (const file of [gem, wheel, `gurmukhi-${version}.tgz`, `react-native-gurmukhi-${version}.tgz`]) writeFileSync(join(dir, 'out', file), '')
   for (const tool of ['gradle', 'gem', 'uv', 'npm', 'cargo'])
     executable(join(dir, 'bin', tool), `echo "${tool} $*" >> "${dir}/calls"\n`)
   // Answers with the file named after the host, or the status the test asks for.
@@ -82,6 +82,7 @@ test('a release goes to every registry', () => {
       `gem push out/${gem}`,
       `uv publish out/${wheel}`,
       `npm publish ./out/gurmukhi-${version}.tgz --access public`,
+      `npm publish ./out/react-native-gurmukhi-${version}.tgz --access public`,
       'cargo publish --locked',
     ],
   })
@@ -96,7 +97,7 @@ test('a second run publishes only what is missing', () => {
 test('a dry run publishes nothing, even with every secret set', () => {
   const { exitCode, calls } = publish({ ...release, DRY_RUN: '1' })
   expect(exitCode).toBe(0)
-  expect(calls).toHaveLength(3)
+  expect(calls).toHaveLength(4)
   for (const call of calls) expect(call).toEndWith(' --dry-run')
 })
 

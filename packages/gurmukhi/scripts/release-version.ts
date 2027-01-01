@@ -8,6 +8,7 @@ const places: [path: string, version: RegExp][] = [
   ['Cargo.toml', /^version = "(.+)"/m],
   ['Cargo.lock', /^name = "gurmukhi"\nversion = "(.+)"/m],
   ['bindings/javascript/package.json', /^ {2}"version": "(.+)"/m],
+  ['bindings/react-native/package.json', /^ {2}"version": "(.+)"/m],
   ['bindings/python/pyproject.toml', /^version = "(.+)"/m],
   ['bindings/ruby/gurmukhi.gemspec', /spec\.version\s*= '(.+)'/],
   ['bindings/kotlin/build.gradle.kts', /^version = "(.+)"/m],

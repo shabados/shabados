@@ -26,10 +26,10 @@ bindings/swift/Sources/gurmukhiFFI/module.modulemap
 bindings/kotlin/resources/
 
 # React Native build artifacts and staged native libraries
-bindings/javascript/android/src/main/jniLibs/
-bindings/javascript/GurmukhiFramework.xcframework/
-bindings/javascript/build/
-bindings/javascript/smoke/napi/
+bindings/react-native/android/src/main/jniLibs/
+bindings/react-native/GurmukhiFramework.xcframework/
+bindings/react-native/build/
+bindings/react-native/smoke/napi/
 
 # Xcode SwiftPM state for this package. Per-machine, regenerated on open.
 .swiftpm/

@@ -1,0 +1,65 @@
+{
+  "name": "react-native-gurmukhi",
+  "version": "1.0.0",
+  "description": "React Native library for converting, analyzing, and testing Gurmukhi strings",
+  "license": "MIT",
+  "author": "Shabad OS <team@shabados.com>",
+  "contributors": [
+    "Bhajneet S.K <bhajneet@gmail.com>",
+    "Harjot Singh <harjot@harkul.com>"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shabados/shabados.git",
+    "directory": "packages/gurmukhi/bindings/react-native"
+  },
+  "homepage": "https://github.com/shabados/shabados/tree/main/packages/gurmukhi",
+  "bugs": "https://github.com/shabados/shabados/issues",
+  "keywords": [
+    "ascii",
+    "granth",
+    "gurbani",
+    "gurmukhi",
+    "guru",
+    "punjabi",
+    "react-native",
+    "shabad",
+    "sikh",
+    "unicode"
+  ],
+  "main": "./src/index.ts",
+  "react-native": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "cpp",
+    "android",
+    "ios",
+    "*.podspec",
+    "GurmukhiFramework.xcframework"
+  ],
+  "codegenConfig": {
+    "name": "RNGurmukhiSpec",
+    "type": "modules",
+    "jsSrcsDir": "src",
+    "android": {
+      "javaPackageName": "com.shabados.gurmukhi"
+    }
+  },
+  "dependencies": {
+    "@ubjs/core": "0.31.0-3",
+    "uniffi-bindgen-react-native": "0.31.0-3"
+  },
+  "peerDependencies": {
+    "react-native": "*"
+  },
+  "devDependencies": {
+    "react-native": "^0.86.0",
+    "@types/react": "^19.2.17",
+    "@ubjs/node": "0.31.0-3",
+    "react": "^19.2.7"
+  }
+}

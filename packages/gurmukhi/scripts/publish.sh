@@ -81,11 +81,13 @@ for wheel in out/gurmukhi-"$version"-*.whl; do
   UV_PUBLISH_TOKEN=${PYPI_TOKEN:-} publish "PyPI $file" "$has" uv publish "$wheel"
 done
 
-npm_package=$(fetch https://registry.npmjs.org/gurmukhi)
-has=$(jq -r --arg v "$version" '.versions[$v] // empty | 1' <<<"${npm_package:-{\}}")
-# The ./ matters: npm reads out/name as a repository on GitHub.
-NODE_AUTH_TOKEN=${NPM_TOKEN:-} publish "npm gurmukhi@$version" "$has" \
-  npm publish "./out/gurmukhi-$version.tgz" --access public
+for name in gurmukhi react-native-gurmukhi; do
+  package=$(fetch "https://registry.npmjs.org/$name")
+  has=$(jq -r --arg v "$version" '.versions[$v] // empty | 1' <<<"${package:-{\}}")
+  # The ./ matters: npm reads out/name as a repository on GitHub.
+  NODE_AUTH_TOKEN=${NPM_TOKEN:-} publish "npm $name@$version" "$has" \
+    npm publish "./out/$name-$version.tgz" --access public
+done
 
 crates=$(fetch https://index.crates.io/gu/rm/gurmukhi)
 has=$(jq -r --arg v "$version" 'select(.vers == $v) | 1' <<<"$crates")

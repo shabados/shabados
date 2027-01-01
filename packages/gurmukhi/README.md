@@ -16,7 +16,7 @@ cargo add gurmukhi
 npm i gurmukhi
 ```
 
-Uses WASM — works in Node, Bun, and browsers.
+Uses WASM — works in Node, Bun, and browsers. React Native needs [`react-native-gurmukhi`](bindings/react-native/README.md), which has the same functions.
 
 **Python** ([PyPI](https://pypi.org/project/gurmukhi/))
 
