@@ -1,6 +1,7 @@
 use const_format::{concatcp, formatcp};
+use regex::Regex;
 
-use crate::helpers::{pipe, replace_regex, replace_str, translate_str, translation_map};
+use crate::helpers::{pipe, regex, replace_regex, replace_str, translate_str, translation_map};
 use crate::unicode::normalize::normalize_unicode;
 
 use super::super::constants::*;
@@ -33,40 +34,60 @@ const PA_ROMAN_LIT2SCRIPT_REPLACEMENTS: &[(&str, &str)] = &[
 ];
 
 // ─── Haha rules ───
-// Rewritten without lookaheads: match the character after ਹ and include it back. That
-// character can itself start the next match (ਨਰਹਰਹ), which a single pass steps over, so
-// each rule runs twice. A rule never matches its own output.
+// Some depend on the character after ਹ, which the regex crate can't look ahead to. So those
+// match it too, as `next`, and replace_before_next leaves it in place.
+
+/// Replaces each match up to its `next` group, and carries on from there. So `next` can
+/// start a match of its own: the second ਰ of ਨਰਹਰਹ does.
+fn replace_before_next(re: &Regex, replacement: &str, input: &str) -> String {
+    let mut output = String::new();
+    let mut rest = 0;
+    while let Some(caps) = re.captures_at(input, rest) {
+        output.push_str(&input[rest..caps.get_match().start()]);
+        caps.expand(replacement, &mut output);
+        rest = caps.name("next").unwrap().start();
+    }
+    output + &input[rest..]
+}
 
 /// Letter + ਿ + (nasal?) + ਹ + (not forbidden) → Letter + ੇ + nasal + ਹ‧ + next
 fn haha_sihari(input: String) -> String {
-    replace_regex!(
-        formatcp!("([{BASE_LETTERS}])(ਿ)([ੰਂ]?)(ਹ)([^{FORBIDDEN_AFTER_HAHA}]|$)"),
-        "${1}ੇ${3}${4}‧${5}"
-    )(input)
+    replace_before_next(
+        regex!(formatcp!(
+            "([{BASE_LETTERS}])(ਿ)([ੰਂ]?)(ਹ)(?<next>[^{FORBIDDEN_AFTER_HAHA}]|$)"
+        )),
+        "${1}ੇ${3}${4}‧",
+        &input,
+    )
 }
 
 /// ਇ + (nasal?) + ਹ + (not forbidden) → ਏ + nasal + ਹ‧ + next
 fn haha_ihri(input: String) -> String {
-    replace_regex!(
-        formatcp!("(ਇ)([ੰਂ]?)(ਹ)([^{FORBIDDEN_AFTER_HAHA}]|$)"),
-        "ਏ${2}${3}‧${4}"
-    )(input)
+    replace_before_next(
+        regex!(formatcp!("(ਇ)([ੰਂ]?)(ਹ)(?<next>[^{FORBIDDEN_AFTER_HAHA}]|$)")),
+        "ਏ${2}${3}‧",
+        &input,
+    )
 }
 
 /// Letter + ੁ + (nasal?) + ਹ + (not forbidden) → Letter + ੋ + nasal + ਹ‧ + next
 fn haha_onkar(input: String) -> String {
-    replace_regex!(
-        formatcp!("([{BASE_LETTERS}])(ੁ)([ੰਂ]?)(ਹ)([^{FORBIDDEN_AFTER_HAHA}]|$)"),
-        "${1}ੋ${3}${4}‧${5}"
-    )(input)
+    replace_before_next(
+        regex!(formatcp!(
+            "([{BASE_LETTERS}])(ੁ)([ੰਂ]?)(ਹ)(?<next>[^{FORBIDDEN_AFTER_HAHA}]|$)"
+        )),
+        "${1}ੋ${3}${4}‧",
+        &input,
+    )
 }
 
 /// ਉ + (nasal?) + ਹ + (not forbidden) → ਓ + nasal + ਹ‧ + next
 fn haha_uhri(input: String) -> String {
-    replace_regex!(
-        formatcp!("(ਉ)([ੰਂ]?)(ਹ)([^{FORBIDDEN_AFTER_HAHA}]|$)"),
-        "ਓ${2}${3}‧${4}"
-    )(input)
+    replace_before_next(
+        regex!(formatcp!("(ਉ)([ੰਂ]?)(ਹ)(?<next>[^{FORBIDDEN_AFTER_HAHA}]|$)")),
+        "ਓ${2}${3}‧",
+        &input,
+    )
 }
 
 /// Letter + (nasal?) + ਹਿ → Letter + ੈ + nasal + ਹ‧
@@ -85,26 +106,25 @@ fn haha_kanora(input: String) -> String {
 
 /// Letter + (nasal?) + ਹ + (not forbidden) → Letter + ੈ + nasal + ਹ
 fn haha_default(input: String) -> String {
-    replace_regex!(
-        formatcp!("([ਅ{BASE_LETTERS}])([ੰਂ]?)(ਹ)([^{FORBIDDEN_AFTER_HAHA}]|$)"),
-        "${1}ੈ${2}${3}${4}"
-    )(input)
-}
-
-fn twice(rule: fn(String) -> String) -> impl Fn(String) -> String {
-    move |input| rule(rule(input))
+    replace_before_next(
+        regex!(formatcp!(
+            "([ਅ{BASE_LETTERS}])([ੰਂ]?)(ਹ)(?<next>[^{FORBIDDEN_AFTER_HAHA}]|$)"
+        )),
+        "${1}ੈ${2}${3}",
+        &input,
+    )
 }
 
 fn apply_haha_rules(input: String) -> String {
     pipe!(
         input,
-        twice(haha_sihari),
-        twice(haha_ihri),
-        twice(haha_onkar),
-        twice(haha_uhri),
+        haha_sihari,
+        haha_ihri,
+        haha_onkar,
+        haha_uhri,
         haha_dulavan,
         haha_kanora,
-        twice(haha_default)
+        haha_default
     )
 }
 
