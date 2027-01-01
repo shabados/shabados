@@ -134,6 +134,24 @@ text from elsewhere: typed, pasted or imported.
    regex `\a` is the bell character, so it means everything from U+0007 to `z`, spaces and
    digits included. A backslash looks intended.
 
+**In the Sant Lipi font.** The Unicode layout exists so that text draws properly in Sant Lipi,
+so each result was also drawn in version 0.35.0, in Chromium. Apple's and Windows' text
+shaping were not checked, and this check is not in `run.sh`.
+
+| | What a reader sees | Where it is tracked |
+| --- | --- | --- |
+| 1 | The wrong letter: an open-top yayya instead of an open-top half yayya | Fixed in [pull request 62](https://github.com/shabados/shabados/pull/62) |
+| 2 | No difference | [Issue 77](https://github.com/shabados/shabados/issues/77) |
+| 3 | No difference | [Issue 72](https://github.com/shabados/shabados/issues/72) |
+| 4 | The tippi moves | [Issue 73](https://github.com/shabados/shabados/issues/73) |
+| 5 | The input already draws wrongly, with dotted circles | [Issue 74](https://github.com/shabados/shabados/issues/74) |
+| 6 | After a space, the sihari sits on a dotted circle | [Issue 75](https://github.com/shabados/shabados/issues/75) |
+
+The drawing also showed something none of the tools could. We write a bindi before a bihari as
+0A02 200D 0A40, which Chromium draws with a dotted circle. The font's README gives
+0A40 0A02 FE00, which draws correctly. 74 database lines use the first form
+([issue 76](https://github.com/shabados/shabados/issues/76)).
+
 Not a bug, but worth knowing:
 
 - Converting to ASCII and back changes none of the 130,255 lines. It can lose things
