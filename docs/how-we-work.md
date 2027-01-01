@@ -122,18 +122,19 @@ The author and Sojhi take turns, so each sees the other's work whole instead of 
 piece. Only a request starts Sojhi. Pushing and replying don't.
 
 1. Finish the work, open the pull request, then ask:
-   `gh pr edit <number> --add-reviewer sojhi`. Cloud sessions refuse that one, so there use
    `gh api -X POST repos/shabados/shabados/pulls/<number>/requested_reviewers -f 'reviewers[]=sojhi'`.
 2. Sojhi leaves one review. It approves, or requests changes.
 3. Deal with all of it before asking again: push the fixes, reply in the threads, and do
    any of the optional work that is worth doing. Disagreeing is fine, with a reason.
    Leave Sojhi's threads for it to resolve.
 4. Ask again, the same way. Sojhi replies in its threads and settles them.
-5. When Sojhi has approved and you are happy, merge it. An approval covers the code it
-   saw, so after more commits, ask again.
+5. Once Sojhi has approved and the checks pass, merge it. Don't ask a maintainer first, and
+   don't hold it for optional points: those can go in the next change. An approval covers
+   the code it saw, so after more commits, ask again.
 
-Where the table asks for a maintainer's yes, ask in your session and wait for it. GitHub
-can't check this one: agents work through our accounts, so it can't tell us apart.
+The exception is where the table asks for a maintainer's yes. Ask in your session, once: a
+yes to the change is also a yes to merging it when Sojhi approves. GitHub can't check this
+one: agents work through our accounts, so it can't tell us apart.
 
 *Not on yet: the rule on `main` that refuses a merge without GitHub's `Ready` check (not the label) and Sojhi's
 approval.*
