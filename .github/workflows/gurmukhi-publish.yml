@@ -1,21 +1,62 @@
 name: publish (gurmukhi)
 
-# release-please (with include-component-in-tag: true) pushes tags like "gurmukhi-v5.0.0".
-# Every step below is a dry-run placeholder — nothing in this file may actually publish.
-# Each has a `# TODO cutover:` comment showing the real command to swap in once the
-# monorepo import is verified end-to-end.
+# release-please pushes a tag like gurmukhi-v1.0.0, and this builds every package from it,
+# tries each one on the systems it is for, and publishes them all (scripts/publish.sh).
+#
+# It publishes only from such a tag. Anywhere else it is a rehearsal: everything but the
+# publishing itself. A pull request that changes the packaging gets one, and so does the
+# release pull request, since that changes the version in Cargo.toml.
+#
+# If publishing fails partway, re-run the failed job: what a registry already has is skipped.
 
 on:
   push:
     tags:
       - 'gurmukhi-v*'
+  pull_request:
+    paths:
+      - .github/workflows/gurmukhi-publish.yml
+      - packages/gurmukhi/Cargo.toml
+      - packages/gurmukhi/Cargo.lock
+      - packages/gurmukhi/mise.toml
+      - packages/gurmukhi/bindings/**
+      - packages/gurmukhi/scripts/**
   workflow_dispatch:
 
+concurrency:
+  group: gurmukhi-publish-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  TARGETS: >-
+    x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu
+    x86_64-apple-darwin aarch64-apple-darwin x86_64-pc-windows-gnu
+
+defaults:
+  run:
+    shell: bash
+    working-directory: packages/gurmukhi
+
 jobs:
-  gurmukhi:
-    runs-on: ubuntu-latest
+  native:
+    name: Build for ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        include:
+          - { target: x86_64-unknown-linux-gnu, os: ubuntu-latest }
+          - { target: aarch64-unknown-linux-gnu, os: ubuntu-latest }
+          - { target: x86_64-pc-windows-gnu, os: ubuntu-latest }
+          - { target: x86_64-apple-darwin, os: macos-latest }
+          - { target: aarch64-apple-darwin, os: macos-latest }
     steps:
-      - uses: actions/checkout@v6
+      - &checkout
+        uses: actions/checkout@v6
         with:
           sparse-checkout: |
             packages/gurmukhi
@@ -23,13 +64,185 @@ jobs:
             mise.toml
           filter: blob:none
       - uses: jdx/mise-action@v4
-      # TODO cutover: cd packages/gurmukhi && mise run publish   (cargo publish, needs CARGO_REGISTRY_TOKEN)
-      - run: cd packages/gurmukhi && mise run publish:dry-run
-      # TODO cutover: cd packages/gurmukhi/bindings/javascript && npm publish --access public   (needs NPM_TOKEN)
-      - run: 'echo "DRY RUN: would run npm publish --access public from packages/gurmukhi/bindings/javascript/"'
-      # TODO cutover: python -m build --wheel bindings/python && twine upload   (needs PYPI_TOKEN, per-platform wheels via build-native matrix)
-      - run: 'echo "DRY RUN: would build + publish Python wheels from packages/gurmukhi/bindings/python/"'
-      # TODO cutover: cd packages/gurmukhi/bindings/ruby && gem push *.gem   (needs RUBYGEMS_API_KEY, per-platform gems via build-native matrix)
-      - run: 'echo "DRY RUN: would build + publish the Ruby gem from packages/gurmukhi/bindings/ruby/"'
-      # TODO cutover: cd packages/gurmukhi/bindings/kotlin && gradle publish   (needs MAVEN_USERNAME/MAVEN_PASSWORD)
-      - run: 'echo "DRY RUN: would run gradle publish from packages/gurmukhi/bindings/kotlin/"'
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/gurmukhi -> target
+          key: ${{ matrix.target }}
+      - run: mise run build:native ${{ matrix.target }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: native-${{ matrix.target }}
+          if-no-files-found: error
+          path: |
+            packages/gurmukhi/target/${{ matrix.target }}/release/libgurmukhi.so
+            packages/gurmukhi/target/${{ matrix.target }}/release/libgurmukhi.dylib
+            packages/gurmukhi/target/${{ matrix.target }}/release/gurmukhi.dll
+
+  react-native:
+    name: Build for React Native on ${{ matrix.platform }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      matrix:
+        include:
+          - platform: android
+            os: ubuntu-latest
+            targets: aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+            path: android/src/main/jniLibs
+          - platform: ios
+            os: macos-latest
+            targets: aarch64-apple-ios aarch64-apple-ios-sim
+            path: GurmukhiFramework.xcframework
+    steps:
+      - *checkout
+      - uses: jdx/mise-action@v4
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/gurmukhi -> target
+          key: react-native-${{ matrix.platform }}
+      - run: rustup target add ${{ matrix.targets }}
+      - run: cargo install cargo-ndk --version 4.1.2 --locked
+        if: matrix.platform == 'android'
+      - run: bun install --frozen-lockfile
+        working-directory: packages/gurmukhi/bindings/javascript
+      - run: bunx ubrn build ${{ matrix.platform }} --config ubrn.config.yaml --release
+        working-directory: packages/gurmukhi/bindings/javascript
+      - uses: actions/upload-artifact@v7
+        with:
+          name: react-native-${{ matrix.platform }}
+          if-no-files-found: error
+          path: packages/gurmukhi/bindings/javascript/${{ matrix.path }}
+
+  pack:
+    name: Pack
+    needs: [native, react-native]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - *checkout
+      - uses: jdx/mise-action@v4
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/gurmukhi -> target
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: 8.14.9
+      - run: mise run release:check ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+      - run: bun test scripts
+      - run: mise run pack:rust
+      - run: mise run build
+      - run: rustup target add wasm32-unknown-unknown && mise run build:wasm
+      - run: mise run generate:python
+      - run: mise run generate:ruby
+      - run: mise run generate:kotlin
+      - run: mise run generate:javascript
+      - run: mise run generate:react-native
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: native-*
+          path: packages/gurmukhi/native
+      - run: for t in $TARGETS; do mkdir -p "target/$t/release" && mv "native/native-$t"/* "target/$t/release/"; done
+      - uses: actions/download-artifact@v8
+        with:
+          name: react-native-android
+          path: packages/gurmukhi/bindings/javascript/android/src/main/jniLibs
+      - uses: actions/download-artifact@v8
+        with:
+          name: react-native-ios
+          path: packages/gurmukhi/bindings/javascript/GurmukhiFramework.xcframework
+      - run: mise run pack:python $TARGETS
+      - run: mise run pack:ruby $TARGETS
+      - run: mise run pack:kotlin $TARGETS
+      - run: mise run pack:javascript
+      - run: mise run publish:dry-run
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          if-no-files-found: error
+          path: packages/gurmukhi/out
+      # Gradle uploads what it builds, so publishing needs what goes in the jar.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: kotlin
+          if-no-files-found: error
+          path: |
+            packages/gurmukhi/bindings/kotlin/lib
+            packages/gurmukhi/bindings/kotlin/resources
+
+  try:
+    name: Try the packages on ${{ matrix.os }}
+    needs: pack
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-latest]
+    steps:
+      - *checkout
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: 8.14.9
+      - run: pipx install uv==0.11.32
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: packages/gurmukhi/out
+      - run: bash scripts/try-packages.sh
+
+  publish:
+    name: Publish
+    needs: [pack, try]
+    if: startsWith(github.ref, 'refs/tags/gurmukhi-v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # The secrets belong to this environment, and a maintainer approves each run of it. A
+    # published version can't be taken back, and release pull requests can merge themselves.
+    environment: registries
+    steps:
+      - *checkout
+      - uses: jdx/mise-action@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: 8.14.9
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: packages/gurmukhi/out
+      - uses: actions/download-artifact@v8
+        with:
+          name: kotlin
+          path: packages/gurmukhi/bindings/kotlin
+      - run: bash scripts/publish.sh
+        env:
+          TAG: ${{ github.ref_name }}
+          MAVEN_USERNAME: ${{ secrets.MAVEN_USERNAME }}
+          MAVEN_PASSWORD: ${{ secrets.MAVEN_PASSWORD }}
+          MAVEN_SIGNING_KEY: ${{ secrets.MAVEN_SIGNING_KEY }}
+          MAVEN_SIGNING_PASSWORD: ${{ secrets.MAVEN_SIGNING_PASSWORD }}
+          RUBYGEMS_API_KEY: ${{ secrets.RUBYGEMS_API_KEY }}
+          PYPI_TOKEN: ${{ secrets.PYPI_TOKEN }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}

@@ -1,25 +1,17 @@
-[workspace.package]
+[package]
+name = "gurmukhi"
+# Written here, not inherited from a workspace: release-please can't follow that.
 version = "1.0.0"
 edition = "2024"
 description = "Utility library for converting, analyzing, and manipulating Gurmukhi strings"
 authors = ["Shabad OS <team@shabados.com>", "Bhajneet S.K <bhajneet@gmail.com>", "Harjot Singh <harjot@harkul.com>"]
 license = "MIT"
-repository = "https://github.com/shabados/gurmukhi"
-
-[workspace.lints]
-
-[package]
-name = "gurmukhi"
-version.workspace = true
-edition.workspace = true
-description.workspace = true
-authors.workspace = true
-license.workspace = true
-repository.workspace = true
+repository = "https://github.com/shabados/shabados"
+homepage = "https://github.com/shabados/shabados/tree/main/packages/gurmukhi"
 readme = "README.md"
 keywords = ["gurmukhi", "unicode", "transliteration", "punjabi", "sikh"]
 categories = ["text-processing", "internationalization"]
-exclude = ["uniffi-bindgen*.rs", "bindings/", "scripts/", ".github/", ".vscode/", "mise.toml", "package.json", "Package.swift", "release-please-config.json", ".release-please-manifest.json", "CONTRIBUTING.md"]
+exclude = ["uniffi-bindgen*.rs", "bindings/", "scripts/", ".vscode/", "mise.toml", "package.json", "Package.swift", "rust-toolchain.toml", "CONTRIBUTING.md"]
 
 [[bin]]
 name = "uniffi-bindgen"
@@ -33,9 +25,6 @@ required-features = ["bindgen"]
 [lib]
 name = "gurmukhi"
 crate-type = ["rlib", "cdylib", "staticlib"]
-
-[lints]
-workspace = true
 
 [features]
 bindgen = ["dep:clap", "dep:uniffi-bindgen-js"]

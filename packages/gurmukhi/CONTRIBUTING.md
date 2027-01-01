@@ -89,16 +89,16 @@ mise.toml                 # Build tasks and tool versions
 
 ## Commits & releases
 
-This project uses [Conventional Commits](https://www.conventionalcommits.org/) and [release-please](https://github.com/googleapis/release-please) for automated versioning.
-
-Write commits like `feat: add new function` or `fix: handle edge case`. The prefix determines the version bump:
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/), and the prefix decides the next version:
 
 - `feat:` → minor (1.0.0 → 1.1.0)
 - `fix:` → patch (1.0.0 → 1.0.1)
 - `feat!:` or `BREAKING CHANGE:` footer → major (1.0.0 → 2.0.0)
 - `chore:`, `ci:`, `docs:`, `refactor:`, `style:`, `test:` → no release
 
-When commits land on `main`, release-please opens a Release PR with version bumps and a changelog. Merging that PR publishes to package registries.
+[release-please](https://github.com/googleapis/release-please) keeps a release pull request open with the version and changelog. Merging it tags the release, and [gurmukhi-publish.yml](../../.github/workflows/gurmukhi-publish.yml) builds every package from the tag, tries each on the systems it is for, and waits for a maintainer to approve. Then it publishes to Maven Central, RubyGems, PyPI, npm and crates.io. A published version can't be replaced, only followed by a new one.
+
+To see what would be published, run that workflow by hand on any branch: it does everything but the publishing. To build the packages yourself, use the `pack:*` tasks, then `mise run try:packages`.
 
 ## Thank you
 

@@ -15,6 +15,9 @@ out/
 bindings/python/gurmukhi/libgurmukhi.so
 bindings/ruby/lib/gurmukhi/libgurmukhi.so
 
+# Copied in by the pack tasks, so every package carries the license
+bindings/*/LICENSE
+
 # Swift build artifacts
 .build/
 bindings/swift/Sources/gurmukhiFFI/module.modulemap

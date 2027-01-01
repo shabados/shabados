@@ -1,1 +1,1 @@
-rootProject.name = "gurmukhi-utils"
+rootProject.name = "gurmukhi"

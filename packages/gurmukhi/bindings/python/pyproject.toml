@@ -5,6 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "gurmukhi"
 version = "1.0.0"
+readme = "README.md"
 description = "Python utilities library for converting, analyzing, and testing Gurmukhi strings"
 license = "MIT"
 authors = [
@@ -27,8 +28,8 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/shabados/gurmukhi"
-Repository = "https://github.com/shabados/gurmukhi"
+Homepage = "https://github.com/shabados/shabados/tree/main/packages/gurmukhi"
+Repository = "https://github.com/shabados/shabados"
 
 [tool.setuptools.packages.find]
 include = ["gurmukhi"]

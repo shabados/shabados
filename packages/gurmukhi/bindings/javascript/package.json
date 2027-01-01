@@ -3,18 +3,18 @@
   "version": "1.0.0",
   "description": "Javascript library for converting, analyzing, and testing Gurmukhi strings",
   "license": "MIT",
+  "author": "Shabad OS <team@shabados.com>",
   "contributors": [
-    "Shabad OS <team@shabados.com>",
     "Bhajneet S.K <bhajneet@gmail.com>",
     "Harjot Singh <harjot@harkul.com>"
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/shabados/gurmukhi",
-    "directory": "bindings/javascript"
+    "url": "git+https://github.com/shabados/shabados.git",
+    "directory": "packages/gurmukhi/bindings/javascript"
   },
-  "homepage": "https://github.com/shabados/gurmukhi",
-  "bugs": "https://github.com/shabados/gurmukhi/issues/new/choose",
+  "homepage": "https://github.com/shabados/shabados/tree/main/packages/gurmukhi",
+  "bugs": "https://github.com/shabados/shabados/issues",
   "keywords": [
     "ascii",
     "granth",
