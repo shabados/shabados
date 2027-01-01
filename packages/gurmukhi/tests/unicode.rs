@@ -350,3 +350,16 @@ fn sant_lipi_open_top_yaya_test(#[case] input: String, #[case] expected: String)
     fns.iter()
         .for_each(|f| assert_eq!(f(input.clone()), expected));
 }
+
+// Selectors typed in the wrong order still mean open-top half-yayya.
+#[test]
+fn variation_selectors_are_sorted() {
+    use gurmukhi::{ascii::to_ascii, unicode::normalize::normalize_unicode};
+
+    let sorted = "\u{0a24}\u{fe00}\u{fe01}\u{0a2f}";
+    let unsorted = "\u{0a24}\u{fe01}\u{fe00}\u{0a2f}";
+
+    assert_eq!(normalize_unicode(unsorted.to_string()), sorted);
+    assert_eq!(normalize_unicode(sorted.to_string()), sorted);
+    assert_eq!(to_ascii(unsorted.to_string()), "qî");
+}

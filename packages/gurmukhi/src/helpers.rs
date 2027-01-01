@@ -1,4 +1,3 @@
-use once_cell::sync::OnceCell;
 use std::collections::HashMap;
 
 #[macro_export]
@@ -41,7 +40,7 @@ pub(crate) fn replace_str(replacements: &[(&str, &str)]) -> impl Fn(String) -> S
 }
 
 macro_rules! regex {
-    ($re:literal $(,)?) => {{
+    ($re:expr $(,)?) => {{
         static RE: once_cell::sync::OnceCell<regex::Regex> = once_cell::sync::OnceCell::new();
         RE.get_or_init(|| regex::Regex::new($re).unwrap())
     }};
@@ -52,26 +51,26 @@ pub(crate) use regex;
 macro_rules! replace_regex {
     ($pattern:literal, $replacement:literal) => {
         move |input: String| {
-            let re = regex!($pattern);
+            let re = $crate::helpers::regex!($pattern);
             re.replace_all(&input, $replacement).to_string()
         }
     };
     ($pattern:literal, |$caps:ident: &regex::Captures| $body:expr) => {
         move |input: String| {
-            let re = regex!($pattern);
+            let re = $crate::helpers::regex!($pattern);
             re.replace_all(&input, |$caps: &regex::Captures| $body)
                 .to_string()
         }
     };
     ($pattern:expr, $replacement:literal) => {
         move |input: String| {
-            let re = regex::Regex::new($pattern).unwrap();
+            let re = $crate::helpers::regex!($pattern);
             re.replace_all(&input, $replacement).to_string()
         }
     };
     ($pattern:expr, |$caps:ident: &regex::Captures| $body:expr) => {
         move |input: String| {
-            let re = regex::Regex::new($pattern).unwrap();
+            let re = $crate::helpers::regex!($pattern);
             re.replace_all(&input, |$caps: &regex::Captures| $body)
                 .to_string()
         }
@@ -80,19 +79,15 @@ macro_rules! replace_regex {
 
 pub(crate) use replace_regex;
 
-pub(crate) fn build_order_map(string: &str) -> &'static HashMap<char, usize> {
-    static ORDER_MAP: once_cell::sync::OnceCell<HashMap<char, usize>> = OnceCell::new();
-
-    ORDER_MAP.get_or_init(|| {
-        string
-            .chars()
-            .enumerate()
-            .map(|(idx, ch)| (ch, idx))
-            .collect()
-    })
+pub(crate) fn build_order_map(string: &str) -> HashMap<char, usize> {
+    string
+        .chars()
+        .enumerate()
+        .map(|(idx, ch)| (ch, idx))
+        .collect()
 }
 
-pub(crate) fn sort_by_order_map(string: &str, map: &'static HashMap<char, usize>) -> String {
+pub(crate) fn sort_by_order_map(string: &str, map: &HashMap<char, usize>) -> String {
     let mut chars: Vec<char> = string.chars().collect();
 
     chars.sort_by_key(|c| map.get(c).copied().unwrap_or(usize::MAX));

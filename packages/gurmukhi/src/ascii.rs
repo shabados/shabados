@@ -175,8 +175,18 @@ fn fix_nasalization(input: String) -> String {
 ///
 /// The input is normalized before conversion. The ASCII encoding is a legacy
 /// representation still used by older Gurbani databases and software like SikhiToTheMax.
+///
+/// Only Gurmukhi Unicode is converted. Anything else is left as it is, so text that is
+/// already ASCII comes back unchanged.
 #[uniffi::export]
 pub fn to_ascii(input: String) -> String {
+    replace_regex!(
+        "[\u{0a00}-\u{0a7f}\u{0964}\u{0965}☬\u{200c}\u{200d}\u{fe00}-\u{fe0d}]+",
+        |gurmukhi: &regex::Captures| gurmukhi_to_ascii(gurmukhi[0].to_string())
+    )(input)
+}
+
+fn gurmukhi_to_ascii(input: String) -> String {
     pipe!(
         input,
         normalize_unicode,

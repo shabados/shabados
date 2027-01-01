@@ -511,3 +511,37 @@ fn latin_vava_test(#[case] input: String, #[case] expected: String) {
 fn devanagari_test(#[case] input: String, #[case] expected: String) {
     assert_eq!(transcribe(input, Script::Devanagari), expected);
 }
+
+// ─── Words end at a vishraam, and stand alone ───
+// shabados/gurmukhi-utils#205. Each word here is expected to read as it does by itself
+// in the tests above.
+
+#[rstest]
+#[case("ਸੁਤੁ; ਧਰਿ. ਮੂਲਿ, ਖਿਨੁ", "sut; dhar. mūl, khin")]
+#[case("ਨ; ਤ੍ਵ. ਨ, ਨ", "na; tva. na, na")]
+#[case("ਆਲਿਸ੍ਯ; ਮਧ੍ਯ.", "ālisya; madhya.")]
+#[case("ਕੁ ਸੁਤੁ", "ku sut")]
+#[case("ਸੁਤੁ ਕੁ; ਸੁਤੁ", "sut ku; sut")]
+#[case("ਨ ਨ ਨ", "na na na")]
+#[trace]
+fn latin_word_boundary_test(#[case] input: String, #[case] expected: String) {
+    assert_eq!(transcribe(input, Script::Latin), expected);
+}
+
+#[rstest]
+#[case("ਨ; ਤ੍ਵ. ਨ, ਨ", "na; tᵛa. na, na")]
+#[case("ਨ ਨ ਨ", "na na na")]
+#[trace]
+fn latin_scholar_word_boundary_test(#[case] input: String, #[case] expected: String) {
+    assert_eq!(transcribe(input, Script::LatinScholar), expected);
+}
+
+// The haha rule applies to both, though the letter that ends one match starts the next.
+// Each reads as the first ਹ of ਸਹਜ does above.
+#[test]
+fn latin_haha_back_to_back() {
+    assert_eq!(
+        transcribe("ਨਰਹਰਹ".to_string(), Script::Latin),
+        "narēharēh".to_string()
+    );
+}

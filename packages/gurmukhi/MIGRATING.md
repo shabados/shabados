@@ -22,14 +22,14 @@ In JavaScript, enums are plain string literals (`"SantLipi"`, `"Latin"`, `"Nukta
 
 | Old | New | Notes |
 | --- | --- | --- |
-| `toAscii(s)` | `toAscii(s)` | Same |
+| `toAscii(s)` | `toAscii(s)` | Converts only Gurmukhi Unicode. Text that is already ASCII comes back unchanged |
 | `toUnicode(s)` | `toUnicode(s, "SantLipi")` | Now requires a standard argument |
-| `toEnglish(s)` | `transcribe(s, "Latin")` | Renamed, pronunciation-aware |
+| `toEnglish(s)` | `transcribe(s, "Latin")` | Renamed, pronunciation-aware, and spelled differently: `"ik oankaar"` is now `"ikk oañkār"` |
 | `toHindi(s)` | `transcribe(s, "Devanagari")` | Renamed |
 | `stripVishraams(s)` | `remove(s, vishraams())` | Composable — pass individual Feature variants for fine control |
 | `stripVishraams(s, { heavy: true })` | `remove(s, ["VishramHeavy"])` | |
-| `stripEndings(s)` | `remove(s, lineEndings())` | |
-| `stripAccents(s)` | `remove(s, ["Nukta"])` | |
+| `stripEndings(s)` | `remove(s, lineEndings())` | Finds `।`, `॥` and `\|`. Convert ASCII text (`]`, `[`) with `toUnicode` first. A number with none of these before it stays: `ਮਹਲਾ ੧`, `519`, `(1)` |
+| `stripAccents(s)` | `remove(s, ["Nukta"])` | Unicode only. `ਓ` stays as it is: its mark is a vowel, not a nukta |
 
 ```javascript
 // Before
@@ -70,19 +70,22 @@ These v2/v3 functions have been removed without replacement:
 
 | Old | New | Notes |
 | --- | --- | --- |
-| `firstLetters(s)` | Compose with `remove` + split | Strip modifiers/vowels, then take first character of each word |
+| `firstLetters(s)` | Compose with `remove` + split | Strip vowel signs, then take the first character of each word, and its vishraam. A word starting with `ਓ` gives `ੳ`, as `ਉ` and `ਊ` do; the old function gave `ਓ` |
 | `isGurmukhi(s)` | Not yet available | Under consideration — script detection is a separate concern from the Feature model |
 
 `firstLetters` example:
 
 ```javascript
-import { remove, modifiers, vowels } from "gurmukhi";
+import { remove } from "gurmukhi";
 
 const firstLetters = (s) =>
-  remove(s, [...modifiers(), ...vowels()])
+  remove(s, ["VowelSign"]) // ਇਕਨਾ → ੲਕਨ, so a word can start with its vowel carrier
     .split(" ")
-    .map((w) => w[0])
+    .filter(Boolean)
+    .map((word) => word[0] + (/.[;,.]$/.test(word) ? word.at(-1) : ""))
     .join("");
+
+firstLetters("ਸਬਦਿ ਮਰੈ. ਸੋ ਮਰਿ ਰਹੈ; ਫਿਰਿ. ਮਰੈ ਨ, ਦੂਜੀ ਵਾਰ ॥"); // "ਸਮ.ਸਮਰ;ਫ.ਮਨ,ਦਵ॥"
 ```
 
 ## Python

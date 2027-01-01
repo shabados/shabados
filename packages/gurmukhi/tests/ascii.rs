@@ -300,3 +300,22 @@ fn roundtrip_db4_test(#[case] input: String) {
 fn roundtrip_normalizations_test(#[case] input: String, #[case] expected: String) {
     assert_eq!(a2a(input), expected);
 }
+
+// Converting twice must not change text that is already ASCII
+// (shabados/gurmukhi-utils#211).
+#[rstest]
+#[case("siqgur")]
+#[case("nUµ")]
+#[case("Qwin´M")]
+#[case("kRwN")]
+#[case("iqsu ivxu sBu ApivqRü hY jyqw pYnxu Kwxu ]")]
+#[case("Example sabad")]
+#[trace]
+fn to_ascii_leaves_ascii_alone(#[case] input: String) {
+    assert_eq!(to_ascii(input.clone()), input);
+}
+
+#[test]
+fn to_ascii_converts_only_the_gurmukhi_in_mixed_text() {
+    assert_eq!(to_ascii("siqgur ਭੀਤਰਿ".to_string()), "siqgur BIqir");
+}

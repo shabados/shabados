@@ -1,4 +1,4 @@
-use crate::helpers::{pipe, regex, replace_regex, replace_str, translate_str, translation_map};
+use crate::helpers::{pipe, replace_regex, replace_str, translate_str, translation_map};
 
 pub mod normalize;
 

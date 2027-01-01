@@ -161,6 +161,13 @@ fn remove_vowels(#[case] input: String, #[case] expected: String) {
 #[rstest]
 #[case("ਜ਼", "ਜ")]
 #[case("ਫ਼", "ਫ")]
+// One character each, as normalize_unicode and to_unicode write them
+#[case("\u{0a33}", "ਲ")]
+#[case("\u{0a36}", "ਸ")]
+#[case("\u{0a59}", "ਖ")]
+#[case("\u{0a5a}", "ਗ")]
+#[case("\u{0a5b}", "ਜ")]
+#[case("\u{0a5e}", "ਫ")]
 fn remove_nukta(#[case] input: String, #[case] expected: String) {
     assert_eq!(remove(input, vec![Feature::Nukta]), expected);
 }
