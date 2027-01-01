@@ -54,6 +54,11 @@ Everything lands through a pull request, experiments and docs included, so there
 way round the checks. They are small and short-lived. The pull request is the record of
 the change: the proof, the options considered, and why it ended up the way it did.
 
+Start each one from `main`, so none waits on another. Stack them, each built on the one
+below, only when a change truly needs another that hasn't landed. Nothing in a stack can
+merge until everything under it is ready, so keep stacks to two or three and merge from
+the bottom up.
+
 A second agent, Sojhi, reviews it in its own session, using [REVIEW.md](../REVIEW.md). It
 doesn't see the author's session, because it should judge what the next agent will see:
 the code and the write-up.
