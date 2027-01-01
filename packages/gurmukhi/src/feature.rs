@@ -46,7 +46,8 @@ pub enum Feature {
     /// Independent vowel carrier (ੲ ੳ ਅ) and precomposed vowel letters (ਆ ਇ ਈ etc.).
     VowelCarrier,
 
-    /// Nukta (਼). Sub-dot modifying a consonant for borrowed sounds.
+    /// Nukta (਼). Sub-dot modifying a consonant for borrowed sounds. `remove` also takes it
+    /// out of letters that hold it in one character (ਸ਼); `detect` finds only the mark itself.
     Nukta,
     /// Adhak (ੱ). Gemination marker — doubles the following consonant.
     Adhak,
