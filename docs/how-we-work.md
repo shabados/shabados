@@ -163,6 +163,12 @@ posts don't wait for a maintainer.
 The aim is that a maintainer can trust a change without installing a build to check
 it by hand.
 
+**Then the agent archives its session**, without asking. It is done when the work is merged,
+the proof is posted (on the pull request, if there was no issue), and nothing is unpushed or
+still running. It stays open if it is stuck, out of time, or waiting for an answer from one
+of us. A question that can wait goes on an issue first, because an archived session is easy
+to miss.
+
 ## Where things live
 
 Each kind of thing has one home, so nobody wonders where to look, and an agent always
