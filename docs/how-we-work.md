@@ -227,7 +227,8 @@ app release.
 
 - **Trunk-based development.** Work lands on `main` in small pull requests. There are no
   long-lived branches.
-- **Everything we release uses release-please.** For each app and package it keeps one
+- **Releases go through release-please.** The website and the current mobile apps are the
+  exceptions. For each of the other apps and packages it keeps one
   release pull request open, listing what has landed since the last release. Merging that
   pull request is the release, so each one has a version, a changelog and an exact record
   of what is in it.
@@ -246,7 +247,9 @@ app release.
   belongs together, and leaves things out. It ships inside the app and can be refreshed
   online.
 
-*Not on yet: the weekly app release.*
+*Not on yet: the weekly app release, and publishing. Merging a release pull request makes the
+tag and the GitHub release, but the publish workflows are still dry runs, so nothing reaches
+anyone.*
 
 ## Sojhi in Slack and iMessage
 
