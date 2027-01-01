@@ -38,14 +38,16 @@ vishraams, translations, transliterations, glosses, and who an author is or how 
 written. There is no exception for an obvious misspelling: the slip may be in the source, and
 only the source can tell us.
 
-1. Find the asset. Each entry in a line names one under `assets`, and its file in
-   `collections/assets` says which publication and edition it is.
+1. Find the asset. Each entry in a line names one or more under `assets`, and each has a file
+   in `collections/assets` that says which publication and edition it is. If an entry names
+   several, check every one, or split the entry.
 2. Read the page in that same edition. Another edition, even by the same translator, doesn't
    count, because its wording can differ. Text made from a scan has its own mistakes, so look
    at the page itself.
 3. Put the citation in the commit message, with the page number, in the
    [format the README uses](README.md#gurbani-and-panthic-compositions).
-   [This commit](https://github.com/shabados/shabados/commit/1da7d74fc2) is an example.
+   [This commit](https://github.com/shabados/shabados/commit/1da7d74fc2) is an example. Name
+   the asset's ID in the pull request, so the reviewer can compare the two.
 
 If you can't read that edition, or nothing is linked, leave the data as it is. Say on the
 issue where you looked and what is missing.

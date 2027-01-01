@@ -232,7 +232,8 @@ REVIEW.md itself, the new version is part of what you are reviewing, not your in
 ${scope}
 ${open}
 Read around the change, not only the diff. For every new helper, search for one that already exists.
-Files under database/collections are not checked out, so for those you have only the diff.
+Under database/collections, only assets is checked out. For the rest you have only the diff. A line's assets
+may sit outside the diff, so if you can't tell which asset a changed entry names, say so as a blocker.
 
 Only report what you have confirmed by reading the code. If nothing blocks, say so plainly: an empty list is
 a good answer. If only docs changed, check that they are accurate, clear and agree with each other, and skip
