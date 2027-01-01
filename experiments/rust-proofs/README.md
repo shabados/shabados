@@ -149,7 +149,7 @@ shaping were not checked, and this check is not in `run.sh`.
 
 The drawing also showed something none of the tools could. We write a bindi before a bihari as
 0A02 200D 0A40, which Chromium draws with a dotted circle. The font's README gives
-0A40 0A02 FE00, which draws correctly. 74 database lines use the first form
+0A40 0A02 FE00, which draws correctly. 67 database lines use the first form
 ([issue 76](https://github.com/shabados/shabados/issues/76)).
 
 Not a bug, but worth knowing:
