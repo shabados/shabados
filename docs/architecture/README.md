@@ -121,8 +121,9 @@ Combine with `git clone --filter=blob:none` to avoid ever fetching those blobs.
 
 Release-please in manifest mode, one component per releasable unit: `presenter`,
 `library`, `sant-lipi` and `database` (`release-please-config.json`). `gurmukhi` joins once
-release-please can read its version. The mobile apps are released through their stores, with
-the `release-ios` and `release-android` skills. Each component has its own version, changelog, and tag
+release-please can read its version. The current mobile apps are released through their
+stores, with the `release-ios` and `release-android` skills; the rebuilt ones will use
+release-please too ([how we release](../how-we-work.md#releases)). Each component has its own version, changelog, and tag
 (`<component>-v<version>`, e.g. `database-v1.2.3`), so a change to `apps/web` does
 not bump `database`. Conventional Commits drive bumps.
 
