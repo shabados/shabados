@@ -1,0 +1,80 @@
+name: Issue
+
+# Files an issue as Sojhi, or replaces the notes agents leave on one for each other. Agents
+# work through our accounts, so this is how an issue comes from Sojhi and not from one of us.
+# docs/how-we-work.md says when to use it.
+#
+#   gh workflow run issue.yml -f title='…' -F body=@issue.md -f type=Bug
+#   gh workflow run issue.yml -f issue=12 -F notes=@notes.md
+#
+# Only someone who can already write to this repo can run it. It can't mark an issue Ready.
+
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: Title of a new issue
+      body:
+        description: Body of a new issue
+      type:
+        description: What a new issue is
+        type: choice
+        default: Task
+        options: [Bug, Feature, Task]
+      issue:
+        description: Number of the issue to leave notes on
+      notes:
+        description: Notes for the next agent
+
+run-name: ${{ inputs.issue && format('Notes on {0}', inputs.issue) || inputs.title }}
+
+permissions: {}
+
+# bash by name also turns on pipefail, so a failed call can't hide behind tee.
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: issue-${{ inputs.issue || github.run_id }}
+
+jobs:
+  issue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      # Sojhi's own account.
+      GH_TOKEN: ${{ secrets.GH_BOT_TOKEN }}
+      REPO: ${{ github.repository }}
+    steps:
+      # Everything typed in reaches the shell as a variable, never as part of the script.
+      - name: File the issue
+        if: inputs.issue == ''
+        env:
+          TITLE: ${{ inputs.title }}
+          BODY: ${{ inputs.body }}
+          TYPE: ${{ inputs.type }}
+        run: |
+          [ -n "$TITLE" ] && [ -n "$BODY" ] || { echo '::error::A new issue needs a title and a body'; exit 1; }
+          gh api "repos/$REPO/issues" -f title="$TITLE" -f body="$BODY" -f type="$TYPE" \
+            --jq .html_url | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Replace the notes
+        if: inputs.issue != ''
+        env:
+          ISSUE: ${{ inputs.issue }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          [[ "$ISSUE" =~ ^[0-9]+$ ]] || { echo '::error::issue must be a number'; exit 1; }
+          [ -n "$NOTES" ] || { echo '::error::There are no notes to leave'; exit 1; }
+          mark='<!-- agent-notes -->'
+          body=$(printf '%s\n<details><summary>Notes for agents</summary>\n\n%s\n\n</details>' "$mark" "$NOTES")
+          me=$(gh api user --jq .login)
+          # Only Sojhi's own comment counts, so nobody else's text is taken for the notes.
+          id=$(gh api --paginate "repos/$REPO/issues/$ISSUE/comments" \
+            --jq ".[] | select(.user.login == \"$me\" and (.body | startswith(\"$mark\"))) | .id" | sed -n 1p)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -f body="$body" --jq .html_url
+          else
+            gh api "repos/$REPO/issues/$ISSUE/comments" -f body="$body" --jq .html_url
+          fi | tee -a "$GITHUB_STEP_SUMMARY"
