@@ -82,7 +82,7 @@ sorting last.
 different jobs: **scripture priority orders results**; **pack preference selects
 which variant to show** when the same line comes from more than one publication,
 and never promotes or demotes a result. Conflating them would rank an SGGS line
-below a minor scripture because of which book it arrived in.
+below a minor scripture because of which publication it arrived in.
 
 ## Variation lookup
 

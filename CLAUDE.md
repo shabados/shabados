@@ -35,7 +35,7 @@ The [principles](README.md#principles) come first. In practice:
    place.
 6. **Prove it.** Finish with a pull request that shows it works and how far the proof
    goes. Then [take turns with Sojhi](docs/how-we-work.md#taking-turns-with-sojhi), who
-   reviews it against [REVIEW.md](REVIEW.md), and merge it.
+   reviews it against [REVIEW.md](REVIEW.md), and merge it once it is approved.
 7. **Leave it better for the next agent.** If you learned something the next agent needs,
    write it once, in the doc that owns that area, with the reason beside it.
 
@@ -73,8 +73,8 @@ future. If one seems to block good work, propose a change; don't work around it.
 The requirements and platform notes in `docs/` were written before this way of
 working, and product is being thought through again from scratch. Treat them as raw
 material, not constraints: respect what has shipped, use what helps, and don't stop
-for their open questions. When you build against one of them, or contrary to it, say so
-in the pull request.
+for their open questions, unless they are about Gurbani's structure. When you build
+against one of them, or contrary to it, say so in the pull request.
 
 Before working on a mobile app, read [apps/README.md](apps/README.md). Before changing how
 one behaves, look in its `FINDINGS.md` for what has been tried. It is guidance at best:
