@@ -332,6 +332,10 @@ fn corpus() {
             .zip(s.chars().skip(1))
             .any(|(a, b)| vs(&a) && vs(&b))
     });
+    count("loses a bindi before bihari when normalized", |s| {
+        let ligatures = |s: &str| s.matches("\u{0a02}\u{200d}\u{0a40}").count();
+        ligatures(s) == ligatures(&normalize_unicode(s.into()))
+    });
     // Nothing claims this round trip is lossless, so this is a fact, not a bug.
     count(
         "changed by Unicode → ASCII → Unicode (Sant Lipi)",

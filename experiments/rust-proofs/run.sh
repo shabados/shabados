@@ -24,6 +24,9 @@ kani() { # harness, extra flags
   rm "$log"
 }
 
+# cargo kani has no --locked, so check first that the lockfile is still what would be used.
+kani_locked() { cd kani && cargo metadata --locked --format-version 1 >/dev/null; }
+
 case ${1:-} in
   properties)
     cd properties && cargo build --release --locked || exit
@@ -34,13 +37,13 @@ case ${1:-} in
     done
     ;;
   kani)
-    cd kani
+    kani_locked || exit
     for h in idempotent_3 idempotent_3_one_adhak idempotent_4_one_adhak idempotent_6_one_adhak; do
       kani model_proofs::$h
     done
     ;;
   kani-real)
-    cd kani
+    kani_locked || exit
     for h in normalize_one_char translate_one_char replace_one_char decompose_one_char two_maps_unstubbed; do
       kani proofs::$h
     done
