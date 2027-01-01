@@ -85,7 +85,8 @@ The author and Sojhi take turns, so each sees the other's work whole instead of 
 piece. Only a request starts Sojhi. Pushing and replying don't.
 
 1. Finish the work, open the pull request, then ask:
-   `gh pr edit <number> --add-reviewer sojhi`.
+   `gh pr edit <number> --add-reviewer sojhi`. Cloud sessions refuse that one, so there use
+   `gh api -X POST repos/shabados/shabados/pulls/<number>/requested_reviewers -f 'reviewers[]=sojhi'`.
 2. Sojhi leaves one review. It approves, or requests changes.
 3. Deal with all of it before asking again: push the fixes, reply in the threads, and do
    any of the optional work that is worth doing. Disagreeing is fine, with a reason.
@@ -200,5 +201,6 @@ being thought through again from scratch, and these are reviewed with the
 maintainers.
 
 Until then they are raw material, not constraints. Respect what has shipped. Don't
-treat an open question in them as a reason to stop. When you build against one of
+treat an open question in them as a reason to stop, unless it is about how Gurbani is
+structured: [those you ask](../CLAUDE.md#hard-rules). When you build against one of
 them, or contrary to it, say so in the pull request.
