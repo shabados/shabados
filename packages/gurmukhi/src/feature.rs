@@ -1,5 +1,5 @@
 use crate::helpers::regex;
-use crate::unicode::normalize::decompose_vowels;
+use crate::unicode::normalize::{decompose_nukta, decompose_vowels};
 
 // Vishram characters (pause markers)
 const VISHRAM_HEAVY: char = ';';
@@ -210,7 +210,9 @@ fn remove_one(input: String, feature: &Feature) -> String {
             let without_independent = remove_chars(&input, INDEPENDENT_VOWELS);
             remove_chars(&without_independent, VOWEL_CARRIERS)
         }
-        Feature::Nukta => input.replace(NUKTA, ""),
+        // Normalized text holds these letters as one character, so the mark has to be
+        // split off before it can be removed.
+        Feature::Nukta => decompose_nukta(input).replace(NUKTA, ""),
         Feature::Adhak => input.replace(ADHAK, ""),
         Feature::Nasal => remove_chars(&input, NASALS),
         Feature::Accent => remove_chars(&input, ACCENTS),

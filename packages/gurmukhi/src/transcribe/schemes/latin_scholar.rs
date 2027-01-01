@@ -4,6 +4,7 @@ use crate::helpers::{pipe, replace_regex, replace_str, translate_str, translatio
 use crate::unicode::normalize::normalize_unicode;
 
 use super::super::constants::*;
+use super::map_words;
 
 const PHRASE_REPLACEMENTS: &[(&str, &str)] = &[("\u{0a74}", "ਇੱਕ ਓਅੰਕਾਰ")]; // ੴ
 
@@ -155,14 +156,16 @@ fn add_inherent_vowel(input: String) -> String {
     result
 }
 
-/// Add inherent vowel to single-letter words (base letter alone between word boundaries).
+/// Add inherent vowel to single-letter words.
 fn add_single_letter_vowel(input: String) -> String {
-    replace_regex!(
-        formatcp!(
-            r"(^|\s)([{BASE_LETTERS}][{BASE_LETTER_MODIFIERS}]?)([{VIRAMA}][{BELOW_LETTERS}]|{YAKASH})?(\s|$)"
-        ),
-        "${1}${2}${3}\u{0a05}${4}"
-    )(input)
+    map_words(&input, |word| {
+        replace_regex!(
+            formatcp!(
+                r"^([{BASE_LETTERS}][{BASE_LETTER_MODIFIERS}]?)([{VIRAMA}][{BELOW_LETTERS}]|{YAKASH})?$"
+            ),
+            "${1}${2}\u{0a05}"
+        )(word.to_string())
+    })
 }
 
 pub(in crate::transcribe) fn guru_latn(input: String) -> String {

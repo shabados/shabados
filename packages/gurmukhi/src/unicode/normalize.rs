@@ -1,4 +1,6 @@
 use const_format::{concatcp, formatcp};
+use once_cell::sync::OnceCell;
+use std::collections::HashMap;
 
 use crate::helpers::{build_order_map, pipe, regex, replace_regex, replace_str, sort_by_order_map};
 
@@ -31,7 +33,9 @@ fn sort_variation_selectors(input: String) -> String {
         "\u{fe07}", "\u{fe08}", "\u{fe09}", "\u{fe0a}", "\u{fe0b}", "\u{fe0c}", "\u{fe0d}",
     );
 
-    let variation_selectors_order_map = build_order_map(VARIATION_SELECTORS);
+    static ORDER_MAP: OnceCell<HashMap<char, usize>> = OnceCell::new();
+    let variation_selectors_order_map =
+        ORDER_MAP.get_or_init(|| build_order_map(VARIATION_SELECTORS));
 
     replace_regex!(
         // Capture all sequential VS preceding any code assignments in the gurmukhi unicode block
@@ -94,13 +98,16 @@ fn sort_diacritics(input: String) -> String {
         '਼ਹਰਵਟਤਨਚਿੇੈੋੌੁੂਾੀਁੱਂੰਃ'
     */
 
-    let diacritic_order_map = build_order_map(concatcp!(
-        BASE_LETTER_MODIFIERS,
-        VIRAMA,
-        BELOW_BASE_LETTERS,
-        VOWEL_ORDER,
-        REMAINING_MODIFIER_ORDER
-    ));
+    static ORDER_MAP: OnceCell<HashMap<char, usize>> = OnceCell::new();
+    let diacritic_order_map = ORDER_MAP.get_or_init(|| {
+        build_order_map(concatcp!(
+            BASE_LETTER_MODIFIERS,
+            VIRAMA,
+            BELOW_BASE_LETTERS,
+            VOWEL_ORDER,
+            REMAINING_MODIFIER_ORDER
+        ))
+    });
 
     const BINDI_BEFORE_BIHARI: &str = "ਂ‍ੀ";
 
@@ -155,6 +162,19 @@ pub fn decompose_vowels(input: String) -> String {
     ]
     .iter()
     .fold(input, |acc, (from, to)| acc.replace(from, to))
+}
+
+/// Decomposes the precomposed nukta letters into base letter + nukta.
+/// Reverse of the nukta portion of `sanitize_unicode`.
+pub(crate) fn decompose_nukta(input: String) -> String {
+    replace_str(&[
+        ("\u{0a33}", "\u{0a32}\u{0a3c}"), // ਲ਼
+        ("\u{0a36}", "\u{0a38}\u{0a3c}"), // ਸ਼
+        ("\u{0a59}", "\u{0a16}\u{0a3c}"), // ਖ਼
+        ("\u{0a5a}", "\u{0a17}\u{0a3c}"), // ਗ਼
+        ("\u{0a5b}", "\u{0a1c}\u{0a3c}"), // ਜ਼
+        ("\u{0a5e}", "\u{0a2b}\u{0a3c}"), // ਫ਼
+    ])(input)
 }
 
 /// Normalizes Gurmukhi Unicode to a canonical form.

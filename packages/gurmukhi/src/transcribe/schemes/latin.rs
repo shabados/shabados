@@ -1,10 +1,10 @@
 use const_format::{concatcp, formatcp};
 
-use crate::helpers::{pipe, regex, replace_regex, replace_str, translate_str, translation_map};
+use crate::helpers::{pipe, replace_regex, replace_str, translate_str, translation_map};
 use crate::unicode::normalize::normalize_unicode;
 
 use super::super::constants::*;
-use super::latin_scholar;
+use super::{latin_scholar, map_words};
 
 const FORBIDDEN_AFTER_HAHA: &str = concatcp!(VIRAMA, YAKASH, ORDERED_VOWELS);
 
@@ -33,7 +33,9 @@ const PA_ROMAN_LIT2SCRIPT_REPLACEMENTS: &[(&str, &str)] = &[
 ];
 
 // ─── Haha rules ───
-// Rewritten without lookaheads: match the character after ਹ and include it back.
+// Rewritten without lookaheads: match the character after ਹ and include it back. That
+// character can itself start the next match (ਨਰਹਰਹ), which a single pass steps over, so
+// each rule runs twice. A rule never matches its own output.
 
 /// Letter + ਿ + (nasal?) + ਹ + (not forbidden) → Letter + ੇ + nasal + ਹ‧ + next
 fn haha_sihari(input: String) -> String {
@@ -89,33 +91,41 @@ fn haha_default(input: String) -> String {
     )(input)
 }
 
+fn twice(rule: fn(String) -> String) -> impl Fn(String) -> String {
+    move |input| rule(rule(input))
+}
+
 fn apply_haha_rules(input: String) -> String {
     pipe!(
         input,
-        haha_sihari,
-        haha_ihri,
-        haha_onkar,
-        haha_uhri,
+        twice(haha_sihari),
+        twice(haha_ihri),
+        twice(haha_onkar),
+        twice(haha_uhri),
         haha_dulavan,
         haha_kanora,
-        haha_default
+        twice(haha_default)
     )
 }
 
 /// Remove grammatical vowels (ਿ and ੁ) from end of words.
-/// Only applies if the string has more than 1 vowel/base letter.
+/// Only applies to words with more than 1 vowel/base letter.
 fn remove_grammatical_vowels(input: String) -> String {
-    let vowel_base_count = input
+    map_words(&input, remove_grammatical_vowels_from_word)
+}
+
+fn remove_grammatical_vowels_from_word(word: &str) -> String {
+    let vowel_base_count = word
         .chars()
         .filter(|c| VOWEL_LETTERS.contains(*c) || BASE_LETTERS.contains(*c))
         .count();
 
     if vowel_base_count <= 1 {
-        return input;
+        return word.to_string();
     }
 
-    replace_regex!("(ਿ?)(ੇ?ੈ?ੋ?ੌ?)(ੁ?)(ੂ?ਾ?ੀ?)(ਁ?ੱ?ਂ?ੰ?ਃ?)(‧|\\s|$)", "${2}${4}${5}${6}")(
-        input,
+    replace_regex!("(ਿ?)(ੇ?ੈ?ੋ?ੌ?)(ੁ?)(ੂ?ਾ?ੀ?)(ਁ?ੱ?ਂ?ੰ?ਃ?)(‧|$)", "${2}${4}${5}${6}")(
+        word.to_string(),
     )
 }
 
@@ -141,7 +151,9 @@ fn shorten_dulavan_onkar(input: String) -> String {
 
 /// Add mukta after ending half-y.
 fn half_y_mukta_add(input: String) -> String {
-    replace_regex!("a([y\u{01b4}]\u{0336})(\\s|$)", "${1}a${2}")(input)
+    map_words(&input, |word| {
+        replace_regex!("a([y\u{01b4}]\u{0336})$", "${1}a")(word.to_string())
+    })
 }
 
 /// Nullify mukta before half-y.
