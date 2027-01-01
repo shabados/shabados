@@ -738,9 +738,6 @@ list, not a new one, is what should be presented.
    simply what it opens, and what happens if the person backs out.
 2. **Does `Current` disappear or empty when a journey ends?** A section that vanishes
    makes the sidebar jump; one that lingers with stale tabs lies about what is open.
-2. **Can a tab be closed from `Current`?** Browsers make this the most-used control
-   on a tab. What closing does to the journey's timeline is in
-   [journeys.md](journeys.md#closing-a-tab).
 3. **How many Tracker rows show before `See all goals`, and in what order?** Due
    today, most overdue, and largest streak-at-risk are three different orders, and a
    tracker that shows the wrong three is worse than one that shows none.
