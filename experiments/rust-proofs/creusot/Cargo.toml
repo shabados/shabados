@@ -1,0 +1,14 @@
+[package]
+name = "creusot-proofs"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+creusot-std = "=0.16.0"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(creusot)'] }
+
+[features]
+real = []
