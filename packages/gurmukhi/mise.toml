@@ -345,9 +345,12 @@ description = "Symlink native library into binding directories"
 run = """
 #!/usr/bin/env bash
 set -euo pipefail
-[ -d bindings/python/gurmukhi ] && ln -sf ../../../target/release/libgurmukhi.so bindings/python/gurmukhi/libgurmukhi.so
-[ -d bindings/ruby/lib/gurmukhi ] && ln -sf ../../../../target/release/libgurmukhi.so bindings/ruby/lib/gurmukhi/libgurmukhi.so
-true
+# Named by the machine that built it, as in generate.
+lib=libgurmukhi.so
+[ -f "target/release/$lib" ] || lib=libgurmukhi.dylib
+[ -f "target/release/$lib" ] || { echo "no built library -- run: mise run build" >&2; exit 1; }
+if [ -d bindings/python/gurmukhi ]; then ln -sf "../../../target/release/$lib" bindings/python/gurmukhi/; fi
+if [ -d bindings/ruby/lib/gurmukhi ]; then ln -sf "../../../../target/release/$lib" bindings/ruby/lib/gurmukhi/; fi
 """
 
 [tasks."smoke:javascript"]

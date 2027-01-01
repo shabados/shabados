@@ -12,8 +12,8 @@ rust_modules/
 out/
 
 # Smoke test symlinks (staged native libraries)
-bindings/python/gurmukhi/libgurmukhi.so
-bindings/ruby/lib/gurmukhi/libgurmukhi.so
+bindings/python/gurmukhi/libgurmukhi.*
+bindings/ruby/lib/gurmukhi/libgurmukhi.*
 
 # Copied in by the pack tasks, so every package carries the license
 bindings/*/LICENSE
