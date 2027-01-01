@@ -81,7 +81,7 @@ test('a release goes to every registry', () => {
       'gradle publishToMavenCentral',
       `gem push out/${gem}`,
       `uv publish out/${wheel}`,
-      `npm publish out/gurmukhi-${version}.tgz --access public`,
+      `npm publish ./out/gurmukhi-${version}.tgz --access public`,
       'cargo publish --locked',
     ],
   })
@@ -94,7 +94,10 @@ test('a second run publishes only what is missing', () => {
 })
 
 test('a dry run publishes nothing, even with every secret set', () => {
-  expect(publish({ ...release, DRY_RUN: '1' })).toEqual({ exitCode: 0, calls: [] })
+  const { exitCode, calls } = publish({ ...release, DRY_RUN: '1' })
+  expect(exitCode).toBe(0)
+  expect(calls).toHaveLength(3)
+  for (const call of calls) expect(call).toEndWith(' --dry-run')
 })
 
 test.each(Object.keys(secrets))('without %s, nothing is published', (name) => {
