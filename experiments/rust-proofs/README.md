@@ -108,7 +108,8 @@ two belong together.
 
 Reported, not fixed. `properties findings` prints each. **No line in the database is
 affected by 1 to 5:** all 130,255 distinct primary lines normalise the same twice as once,
-and the two lines with selectors side by side already have them in order. They matter for
+none loses anything to bug 5, and the two lines with selectors side by side already have
+them in order. They matter for
 text from elsewhere: typed, pasted or imported.
 
 | | Input | What happens | What the code says |
