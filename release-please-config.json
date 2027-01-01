@@ -17,7 +17,18 @@
     "database": {
       "release-type": "node",
       "component": "database"
+    },
+    "packages/gurmukhi": {
+      "release-type": "rust",
+      "component": "gurmukhi",
+      "extra-files": [
+        { "type": "json", "path": "bindings/javascript/package.json", "jsonpath": "$.version" },
+        { "type": "toml", "path": "bindings/python/pyproject.toml", "jsonpath": "$.project.version" },
+        { "type": "generic", "path": "bindings/ruby/gurmukhi.gemspec" },
+        { "type": "generic", "path": "bindings/kotlin/build.gradle.kts" },
+        { "type": "generic", "path": "bindings/kotlin/README.md" },
+        { "type": "generic", "path": "README.md" }
+      ]
     }
-  },
-  "$comment": "packages/gurmukhi excluded: release-please rust updater cannot read version.workspace=true (Cargo workspace inheritance). TODO: investigate the cargo-workspace plugin, then re-add."
+  }
 }

@@ -6,7 +6,7 @@ Convert, transcribe, normalize, and analyze Gurmukhi text.
 
 ```kotlin
 // build.gradle.kts
-implementation("com.shabados:gurmukhi:1.0.0")
+implementation("com.shabados:gurmukhi:1.0.0") // x-release-please-version
 ```
 
 ## Usage

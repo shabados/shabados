@@ -237,7 +237,7 @@ app release.
   pull request is the release, so each one has a version, a changelog and an exact record
   of what is in it.
 - **Packages published to a registry** (`database`, `packages/sant-lipi`, and
-  `packages/gurmukhi` once it is set up) release when there is something to release. Their
+  `packages/gurmukhi`) release when there is something to release. Their
   release pull requests merge without a person.
 - **Apps release weekly**, by merging their release pull request, and sooner when it helps.
   The new mobile apps join when they are rebuilt, and then go on to the stores. Presenter v2
@@ -253,7 +253,7 @@ app release.
 
 *Not on yet: the weekly app release, and publishing. Merging a release pull request makes the
 tag and the GitHub release, but the publish workflows are still dry runs, so nothing reaches
-anyone.*
+anyone. The exception is `packages/gurmukhi`, which publishes once its secrets are set.*
 
 ## Sojhi in Slack and iMessage
 

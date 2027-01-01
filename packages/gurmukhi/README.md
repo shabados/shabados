@@ -4,8 +4,6 @@ Convert, transcribe, normalize, and analyze Gurmukhi text. Successor to [gurmukh
 
 ## Install
 
-Not published yet: no registry has `gurmukhi`. Until the first release, build it from this folder ([CONTRIBUTING.md](CONTRIBUTING.md)). The commands below work from then on, except Swift's, which also needs a `shabados/gurmukhi` repository: Swift packages install from the root of a git repository, and this one is a folder.
-
 **Rust**
 
 ```shell
@@ -35,14 +33,12 @@ gem install gurmukhi
 **Kotlin** (Gradle)
 
 ```kotlin
-implementation("com.shabados:gurmukhi:1.0.0")
+implementation("com.shabados:gurmukhi:1.0.0") // x-release-please-version
 ```
 
-**Swift** (SPM)
+**Swift**
 
-```swift
-.package(url: "https://github.com/shabados/gurmukhi.git", from: "1.0.0")
-```
+Not installable by URL yet: Swift packages install from the root of a git repository, and this one is a folder. Build it with `mise run xcframework` and add the folder as a local package.
 
 ## API
 

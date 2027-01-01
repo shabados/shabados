@@ -4,10 +4,7 @@ Convert, transcribe, normalize, and analyze Gurmukhi text.
 
 ## Install
 
-```swift
-// Package.swift
-.package(url: "https://github.com/shabados/gurmukhi.git", from: "1.0.0")
-```
+Not installable by URL yet: Swift packages install from the root of a git repository, and this one is a folder. On a Mac, run `mise run xcframework` in `packages/gurmukhi`, then add that folder as a local package.
 
 ## Usage
 

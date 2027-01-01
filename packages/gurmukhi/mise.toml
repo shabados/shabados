@@ -6,6 +6,8 @@ bun = "1"
 # CLAUDE.md forbids floating versions and "1" silently moved to 1.98.1.
 rust = { version = "1.98.1", targets = "aarch64-apple-darwin,aarch64-apple-ios,aarch64-apple-ios-sim,wasm32-unknown-unknown,aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android,i686-linux-android", components = "rustfmt,clippy" }
 python = "3"
+# Runs the packaging tools below at a fixed version, without installing them.
+uv = "0.11.32"
 # Provides wasm-opt. Its release tags are version_131, not v131, hence the prefix.
 "github:WebAssembly/binaryen" = { version = "131", version_prefix = "version_" }
 
@@ -21,28 +23,22 @@ description = "Build Rust WASM binary (size-optimized)"
 run = "cargo build --profile wasm-release --target wasm32-unknown-unknown"
 
 [tasks."build:native"]
-description = "Cross-compile native library (e.g. TARGET=aarch64-apple-darwin mise run build:native)"
+description = "Build the native library to ship for a target (e.g. mise run build:native x86_64-unknown-linux-gnu)"
 run = """
 #!/usr/bin/env bash
 set -euo pipefail
-command -v zig >/dev/null || { echo "Install zig: mise install zig"; exit 1; }
-command -v cargo-zigbuild >/dev/null || pip install cargo-zigbuild
-rustup target add "${TARGET:?Set TARGET to a Rust triple}" 2>/dev/null || true
-cargo zigbuild --release --target "$TARGET" --lib
-"""
-
-[tasks."build:native:all"]
-description = "Cross-compile native library for all platforms"
-run = """
-#!/usr/bin/env bash
-set -euo pipefail
-command -v zig >/dev/null || { echo "Install zig: mise install zig"; exit 1; }
-command -v cargo-zigbuild >/dev/null || pip install cargo-zigbuild
-for target in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu x86_64-apple-darwin aarch64-apple-darwin x86_64-pc-windows-gnu; do
-  echo "Building $target..."
-  rustup target add "$target" 2>/dev/null || true
-  cargo zigbuild --release --target "$target" --lib
-done
+target="${1:?Give a Rust target}"
+rustup target add "$target"
+case "$target" in
+  # Needs a Mac. Zig can build these anywhere, but marks them as needing macOS 15.
+  *-apple-darwin) cargo build --locked --release --target "$target" --lib; exit ;;
+  # glibc 2.17 is the oldest the Python wheels promise to run on (manylinux_2_17). Without
+  # it the library needs the glibc of the machine that built it.
+  *-linux-gnu) zig_target="$target.2.17" ;;
+  *) zig_target="$target" ;;
+esac
+uvx --from cargo-zigbuild==0.25.1 --with ziglang==0.17.1 \\
+  cargo-zigbuild zigbuild --locked --release --target "$zig_target" --lib
 """
 
 [tasks.generate]
@@ -243,13 +239,106 @@ depends = ["fmt", "lint", "test"]
 description = "Run Rust tests"
 run = "cargo test"
 
-[tasks.publish]
-description = "Publish Rust crate to crates.io"
-run = "cargo publish"
+[tasks."release:check"]
+description = "Check that every package has the same version, and the tag's if one is given (e.g. gurmukhi-v1.0.0)"
+run = "bun scripts/release-version.ts"
+
+# The pack tasks build what each registry gets, into out/. They read the native libraries
+# from target/<target>/release, where build:native leaves them.
+
+[tasks."pack:rust"]
+description = "Check the crate as crates.io would"
+run = "cargo publish --dry-run --locked"
+
+[tasks."pack:javascript"]
+description = "Pack the npm package (after generate:javascript and generate:react-native)"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+mkdir -p out
+cp LICENSE bindings/javascript/
+(cd bindings/javascript && npm pack --pack-destination ../../out)
+"""
+
+[tasks."pack:python"]
+description = "Build a wheel for each target given (after generate:python)"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+cp LICENSE bindings/python/
+for target in "$@"; do
+  case "$target" in
+    x86_64-unknown-linux-gnu)  lib=libgurmukhi.so    tag=manylinux_2_17_x86_64 ;;
+    aarch64-unknown-linux-gnu) lib=libgurmukhi.so    tag=manylinux_2_17_aarch64 ;;
+    x86_64-apple-darwin)       lib=libgurmukhi.dylib tag=macosx_10_12_x86_64 ;;
+    aarch64-apple-darwin)      lib=libgurmukhi.dylib tag=macosx_11_0_arm64 ;;
+    x86_64-pc-windows-gnu)     lib=gurmukhi.dll      tag=win_amd64 ;;
+    *) echo "No wheel for $target" >&2; exit 1 ;;
+  esac
+  # A wheel holds one platform's library, so nothing may be left from the last one.
+  rm -rf bindings/python/build bindings/python/gurmukhi/*.{so,dylib,dll}
+  cp "target/$target/release/$lib" bindings/python/gurmukhi/
+  built=$(mktemp -d)
+  uvx --from build==1.6.1 pyproject-build --wheel bindings/python --outdir "$built"
+  uvx wheel==0.48.0 tags --remove --python-tag py3 --abi-tag none --platform-tag "$tag" "$built"/*.whl
+  mkdir -p out && mv "$built"/*.whl out/
+done
+"""
+
+[tasks."pack:ruby"]
+description = "Build a gem for each target given (after generate:ruby)"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+mkdir -p out
+cp LICENSE bindings/ruby/
+for target in "$@"; do
+  case "$target" in
+    x86_64-unknown-linux-gnu)  lib=libgurmukhi.so    platform=x86_64-linux ;;
+    aarch64-unknown-linux-gnu) lib=libgurmukhi.so    platform=aarch64-linux ;;
+    x86_64-apple-darwin)       lib=libgurmukhi.dylib platform=x86_64-darwin ;;
+    aarch64-apple-darwin)      lib=libgurmukhi.dylib platform=arm64-darwin ;;
+    x86_64-pc-windows-gnu)     lib=gurmukhi.dll      platform=x64-mingw-ucrt ;;
+    *) echo "No gem for $target" >&2; exit 1 ;;
+  esac
+  rm -f bindings/ruby/lib/gurmukhi/*.{so,dylib,dll}
+  cp "target/$target/release/$lib" bindings/ruby/lib/gurmukhi/
+  (cd bindings/ruby && GEM_PLATFORM="$platform" gem build gurmukhi.gemspec && mv "gurmukhi-"*"-$platform.gem" ../../out/)
+done
+"""
+
+[tasks."pack:kotlin"]
+description = "Put each target's library in the jar, and publish it to this machine's Maven repository (after generating lib/)"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+rm -rf bindings/kotlin/resources
+for target in "$@"; do
+  # The folders JNA looks in, inside the jar.
+  case "$target" in
+    x86_64-unknown-linux-gnu)  lib=libgurmukhi.so    dir=linux-x86-64 ;;
+    aarch64-unknown-linux-gnu) lib=libgurmukhi.so    dir=linux-aarch64 ;;
+    x86_64-apple-darwin)       lib=libgurmukhi.dylib dir=darwin-x86-64 ;;
+    aarch64-apple-darwin)      lib=libgurmukhi.dylib dir=darwin-aarch64 ;;
+    x86_64-pc-windows-gnu)     lib=gurmukhi.dll      dir=win32-x86-64 ;;
+    *) echo "No JNA folder for $target" >&2; exit 1 ;;
+  esac
+  mkdir -p "bindings/kotlin/resources/$dir"
+  cp "target/$target/release/$lib" "bindings/kotlin/resources/$dir/"
+done
+(cd bindings/kotlin && gradle publishToMavenLocal)
+mkdir -p out && cp bindings/kotlin/build/libs/gurmukhi-*.jar out/
+"""
+
+[tasks."try:packages"]
+description = "Install the packages in out/ the way a user would, and run their README examples"
+run = "bash scripts/try-packages.sh"
+
 
 [tasks."publish:dry-run"]
-description = "Dry-run publish to verify package"
-run = "cargo publish --dry-run"
+description = "Say what publish.sh would publish from out/, and publish nothing"
+env = { DRY_RUN = "1" }
+run = "bash scripts/publish.sh"
 
 [tasks."smoke:stage"]
 description = "Symlink native library into binding directories"
