@@ -124,8 +124,7 @@ CREATE TABLE containers (
 section carrying `source_id` + `start_page`/`end_page`. `Raagmala` is section 51 of
 SGGS. Empirically for SGGS, **sections are raags** and **subsections are the
 author/form groupings inside a raag** (Raag Aasaa → Mahalaa 1, Mahalaa 4, Mahalaa
-5, Mahalaa 1 AsaTapadheeaa, Mahalaa 5 BirahaRe…). Book analogy: line-group ≈
-paragraph, subsection ≈ a break within a chapter, section ≈ chapter.
+5, Mahalaa 1 AsaTapadheeaa, Mahalaa 5 BirahaRe…).
 
 | Source | Sections | Subsections |
 | --- | --- | --- |
