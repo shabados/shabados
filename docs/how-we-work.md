@@ -128,6 +128,9 @@ piece. Only a request starts Sojhi. Pushing and replying don't.
    any of the optional work that is worth doing. Disagreeing is fine, with a reason.
    Leave Sojhi's threads for it to resolve.
 4. Ask again, the same way. Sojhi replies in its threads and settles them.
+   If no review starts within a few minutes, withdraw the request and ask again. GitHub
+   ignores a request while the last one is still pending:
+   `gh api -X DELETE repos/shabados/shabados/pulls/<number>/requested_reviewers -f 'reviewers[]=sojhi'`.
 5. Once Sojhi has approved and the checks pass, merge it. Don't ask a maintainer first, and
    don't hold it for optional points: those can go in the next change. An approval covers
    the code it saw, so after more commits, ask again.

@@ -96,6 +96,8 @@ recorded output, not "looks right to me".
 Everything you write may be read by a maintainer, the community or the next agent.
 
 - Plain words, short sentences, decision first.
+- Say in a few words what an issue, pull request or session is whenever you mention it. A
+  bare number tells the reader nothing.
 - Comment *why*, not *what*. The reader has the code, not the conversation.
 - State the current understanding. Don't narrate the route to it: a history of wrong
   turns reads as if the text was unclear, when we were still learning it.
