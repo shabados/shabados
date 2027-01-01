@@ -1,6 +1,6 @@
 # Navigation
 
-Draft, 2026-08-25. Open questions at the end are blocking — do not guess them.
+Draft, 2026-08-25. [Raw material, not constraints](README.md).
 Replaces v2's main-line / jump-line / autoselect model;
 [presenter-capabilities.md §4](../presenter-capabilities.md) describes what is
 being replaced, not the target.

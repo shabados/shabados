@@ -1,6 +1,6 @@
 # Corpus
 
-Draft, 2026-08-25. Open questions at the end are blocking — do not guess them.
+Draft, 2026-08-25. [Raw material, not constraints](README.md).
 
 What scripture data a device holds, what it can reach without holding, and how the
 two interact.

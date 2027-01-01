@@ -1,6 +1,6 @@
 # Display controls
 
-Draft, 2026-09-02. Specified by the author; open questions at the end are blocking.
+Draft, 2026-09-02. [Raw material, not constraints](README.md).
 Covers **how the text is rendered** — sizing, mode, and which fields are shown.
 The surface that presents these is
 [reading-shell.md](reading-shell.md#controls).
@@ -158,7 +158,7 @@ available width.
 typographic heuristic, and a CSS `ch` unit measures the advance of `0`. Gurmukhi
 composes with a continuous headline and stacked matras, so a character count is not
 a reliable proxy for line length here. The rule must be expressed in a measure that
-can actually be checked against rendered Gurmukhi — see open question 6.
+can actually be checked against rendered Gurmukhi — see open question 9.
 
 **Presentation mode forces full width** and the control is disabled there
 ([Mode](#mode)).

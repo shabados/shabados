@@ -1,7 +1,7 @@
 # Keyboard
 
-Draft, 2026-08-25. Open questions at the end are blocking — do not guess them.
-Governs binding style and focus ownership app-wide; navigation's specific
+Draft, 2026-08-25. [Raw material, not constraints](README.md).
+Covers binding style and focus ownership app-wide; navigation's specific
 assignments are in [navigation.md](navigation.md).
 
 ## Binding principles

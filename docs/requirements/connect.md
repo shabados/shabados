@@ -1,6 +1,6 @@
 # Shabad OS Connect
 
-Draft, 2026-08-25. Open questions at the end are blocking — do not guess them.
+Draft, 2026-08-25. [Raw material, not constraints](README.md).
 
 How devices find each other and share a session. Replaces v2's arrangement, where
 the desktop app always served and the operator read an IP address off an About
