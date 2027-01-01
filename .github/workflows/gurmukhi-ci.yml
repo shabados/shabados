@@ -65,14 +65,15 @@ jobs:
       - run: cd packages/gurmukhi && mise run build
       - run: cd packages/gurmukhi && mise run build:wasm
 
-  # Smoke-tests one binding end-to-end (generate + run) to prove the UniFFI pipeline works.
-  # The full per-language x per-OS x per-native-target matrix lives in gurmukhi-utils' own
-  # ci.yml/build-native.yml today; TODO: port that full matrix over once the monorepo import
-  # settles, this job only covers javascript as a representative smoke check.
-  smoke-javascript:
-    name: Binding smoke (javascript)
-    needs: [build]
+  # Generates each binding and runs its README examples. Swift needs a Mac, for the
+  # xcframework its package links.
+  smoke:
+    name: Binding smoke (${{ matrix.language }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript, python, ruby, kotlin]
     steps:
       - uses: actions/checkout@v6
         with:
@@ -82,11 +83,20 @@ jobs:
             mise.toml
           filter: blob:none
       - uses: jdx/mise-action@v4
-      - run: rustup target add wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: packages/gurmukhi -> target
+      - uses: actions/setup-java@v5
+        if: matrix.language == 'kotlin'
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+        if: matrix.language == 'kotlin'
+      - run: sudo gem install ffi --no-document
+        if: matrix.language == 'ruby'
       - run: cd packages/gurmukhi && mise run build
-      - run: cd packages/gurmukhi && mise run build:wasm
-      - run: cd packages/gurmukhi && mise run generate:javascript
-      - run: cd packages/gurmukhi && mise run smoke:javascript
+      - run: rustup target add wasm32-unknown-unknown && cd packages/gurmukhi && mise run build:wasm
+        if: matrix.language == 'javascript'
+      - run: cd packages/gurmukhi && mise run generate:${{ matrix.language }}
+      - run: cd packages/gurmukhi && mise run smoke:stage && mise run smoke:${{ matrix.language }}

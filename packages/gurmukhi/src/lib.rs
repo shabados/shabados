@@ -17,3 +17,8 @@ pub mod feature;
 pub mod helpers;
 pub mod transcribe;
 pub mod unicode;
+
+/// Runs the README's Rust examples as tests.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct Readme;

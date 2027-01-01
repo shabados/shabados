@@ -44,7 +44,9 @@ val result = detect("ਸਬਦ ॥੧॥", listOf(Feature.NUMBERED_ENDING))
 | `remove(input, features)` | Strip features from text |
 | `featureChars(feature)` | Characters for a given Feature |
 | `vishraams()` `lineEndings()` `vowels()` `modifiers()` `allFeatures()` | Feature grouping helpers |
+| `isHeading(input)` `isMoolmantar(input)` `hasIkoankar(input)` | Is this line a heading, is it the mool mantar, does it carry `ੴ` |
+| `isColophon(lineId)` `colophonText(lineId)` | Is this line id a colophon, and its text |
 
 ## Docs
 
-Full documentation, design philosophy, and migration guide: [github.com/shabados/gurmukhi-utils](https://github.com/shabados/gurmukhi-utils)
+Full documentation, design philosophy, and migration guide: [packages/gurmukhi in shabados/shabados](https://github.com/shabados/shabados/tree/main/packages/gurmukhi)
