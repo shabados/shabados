@@ -42,6 +42,8 @@ front of a sangat, and losing something a person saved.
    [hard rules](CLAUDE.md#hard-rules)? Could someone new find their way?
 6. **Proof.** Would the tests fail without this change? Do the screenshots show what is
    claimed? A removed, skipped or loosened check always blocks unless it is justified.
+   A data change without [a citation](database/CONTRIBUTING.md#citing-a-data-change) always
+   blocks. Check that it names the same edition as the linked asset.
 7. **Undoing it.** What would be hard to reverse: stored data, a public API, the schema,
    a major dependency? This decides whether a maintainer needs to see it.
 
