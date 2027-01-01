@@ -1,0 +1,6 @@
+target/
+.tools/
+# Creusot writes these again on every run.
+.why3find/
+verif/
+why3find.proofs/
