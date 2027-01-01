@@ -45,6 +45,12 @@ mise run generate:python
 mise run generate:javascript   # WASM
 ```
 
+The Python and Ruby bindings load the library from their own folder, so put it there before you use them:
+
+```shell
+mise run smoke:stage
+```
+
 JavaScript bindings go through post-processing: `scripts/flatten-wasm-namespace.ts` flattens the WASM module namespace.
 
 ## Adding a new function
@@ -52,9 +58,10 @@ JavaScript bindings go through post-processing: `scripts/flatten-wasm-namespace.
 1. Write the function in the appropriate `src/*.rs` module
 2. Annotate with `#[uniffi::export]`
 3. Add tests in `tests/`
-4. Run `mise run generate:all` to regenerate all bindings
+4. Add it to `bindings/javascript/src/index.rn.ts`, the React Native entry point, which is written by hand. `mise run smoke:javascript` fails if you forget
+5. Run `mise run generate:all` to regenerate all bindings
 
-That's it — all 5 language bindings are updated automatically.
+The other bindings pick it up on their own.
 
 ## Project layout
 

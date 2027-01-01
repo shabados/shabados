@@ -93,7 +93,9 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@v5
         if: matrix.language == 'kotlin'
-      - run: sudo gem install ffi --no-document
+        with:
+          gradle-version: 8.14.9 # the same as bindings/kotlin/mise.toml
+      - run: sudo gem install ffi --version 1.17.4 --no-document
         if: matrix.language == 'ruby'
       - run: cd packages/gurmukhi && mise run build
       - run: rustup target add wasm32-unknown-unknown && cd packages/gurmukhi && mise run build:wasm
