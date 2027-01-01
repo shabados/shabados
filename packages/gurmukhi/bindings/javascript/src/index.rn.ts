@@ -34,8 +34,8 @@ export type Script = 'Devanagari' | 'Latin' | 'LatinScholar';
 export type UnicodeStandard = 'UnicodeConsortium' | 'SantLipi';
 export interface FeatureMatch {
   feature: Feature;
-  start: bigint;
-  end: bigint;
+  start: number;
+  end: number;
 }
 
 const toFeature = (f: gen.Feature): Feature => gen.Feature[f] as Feature;
@@ -59,6 +59,13 @@ export const detect = (input: string, features: Feature[]): FeatureMatch[] =>
   }));
 export const featureChars = (feature: Feature): string[] =>
   gen.featureChars(fromFeature(feature));
+
+export const hasIkoankar = (input: string): boolean => gen.hasIkoankar(input);
+export const isHeading = (input: string): boolean => gen.isHeading(input);
+export const isMoolmantar = (input: string): boolean => gen.isMoolmantar(input);
+export const isColophon = (lineId: string): boolean => gen.isColophon(lineId);
+export const colophonText = (lineId: string): string | null =>
+  gen.colophonText(lineId) ?? null;
 
 export const allFeatures = (): Feature[] => toFeatures(gen.allFeatures());
 export const lineEndings = (): Feature[] => toFeatures(gen.lineEndings());

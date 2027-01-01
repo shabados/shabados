@@ -66,8 +66,9 @@ pub enum Feature {
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
 pub struct FeatureMatch {
     pub feature: Feature,
-    pub start: u64,
-    pub end: u64,
+    // u32, not u64: uniffi hands JavaScript a u64 as a BigInt, which slice() rejects.
+    pub start: u32,
+    pub end: u32,
 }
 
 // -- grouping functions --
@@ -235,8 +236,8 @@ fn detect_chars(input: &str, feature: Feature, chars: &[char]) -> Vec<FeatureMat
         .filter(|(_, c)| chars.contains(c))
         .map(|(cp_idx, _)| FeatureMatch {
             feature,
-            start: cp_idx as u64,
-            end: (cp_idx + 1) as u64,
+            start: cp_idx as u32,
+            end: (cp_idx + 1) as u32,
         })
         .collect()
 }
@@ -248,8 +249,8 @@ fn detect_single_char(input: &str, feature: Feature, c: char) -> Vec<FeatureMatc
         .filter(|(_, ch)| *ch == c)
         .map(|(cp_idx, _)| FeatureMatch {
             feature,
-            start: cp_idx as u64,
-            end: (cp_idx + 1) as u64,
+            start: cp_idx as u32,
+            end: (cp_idx + 1) as u32,
         })
         .collect()
 }
@@ -260,8 +261,8 @@ const LINE_ENDING_FEATURES: &[Feature] = &[
     Feature::BareEnding,
 ];
 
-fn byte_to_codepoint(input: &str, byte_offset: usize) -> u64 {
-    input[..byte_offset].chars().count() as u64
+fn byte_to_codepoint(input: &str, byte_offset: usize) -> u32 {
+    input[..byte_offset].chars().count() as u32
 }
 
 fn detect_line_endings(input: &str, features: &[Feature]) -> Vec<FeatureMatch> {

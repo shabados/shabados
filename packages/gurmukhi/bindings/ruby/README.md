@@ -28,7 +28,8 @@ Gurmukhi.remove("ਸਬਦ. ਸਬਦ, ਸਬਦ; ਸਬਦ ॥", Gurmukhi.vishr
 # "ਸਬਦ ਸਬਦ ਸਬਦ ਸਬਦ ॥"
 
 result = Gurmukhi.detect("ਸਬਦ ॥੧॥", [Gurmukhi::Feature::NUMBERED_ENDING])
-# [#<Gurmukhi::FeatureMatch feature=NUMBERED_ENDING start=4 end=7>]
+result.first.start # 4
+result.first.end   # 7
 ```
 
 ## API
@@ -43,7 +44,9 @@ result = Gurmukhi.detect("ਸਬਦ ॥੧॥", [Gurmukhi::Feature::NUMBERED_END
 | `Gurmukhi.remove(input, features)` | Strip features from text |
 | `Gurmukhi.feature_chars(feature)` | Characters for a given Feature |
 | `Gurmukhi.vishraams` `Gurmukhi.vowels` `Gurmukhi.modifiers` `Gurmukhi.line_endings` `Gurmukhi.all_features` | Feature grouping helpers |
+| `Gurmukhi.is_heading(input)` `Gurmukhi.is_moolmantar(input)` `Gurmukhi.has_ikoankar(input)` | Is this line a heading, is it the mool mantar, does it carry `ੴ` |
+| `Gurmukhi.is_colophon(line_id)` `Gurmukhi.colophon_text(line_id)` | Is this line id a colophon, and its text |
 
 ## Docs
 
-Full documentation, design philosophy, and migration guide: [github.com/shabados/gurmukhi-utils](https://github.com/shabados/gurmukhi-utils)
+Full documentation, design philosophy, and migration guide: [packages/gurmukhi in shabados/shabados](https://github.com/shabados/shabados/tree/main/packages/gurmukhi)

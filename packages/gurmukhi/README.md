@@ -4,6 +4,8 @@ Convert, transcribe, normalize, and analyze Gurmukhi text. Successor to [gurmukh
 
 ## Install
 
+Not published yet: no registry has `gurmukhi`. Until the first release, build it from this folder ([CONTRIBUTING.md](CONTRIBUTING.md)). The commands below work from then on, except Swift's, which also needs a `shabados/gurmukhi` repository: Swift packages install from the root of a git repository, and this one is a folder.
+
 **Rust**
 
 ```shell
@@ -53,8 +55,8 @@ Converts Gurmukhi Unicode to the legacy ASCII encoding used by older fonts and d
 ```rust
 use gurmukhi::ascii::to_ascii;
 
-to_ascii("ਗੁਰੂ".into()) // "gurU"
-to_ascii("ਸਬਦ".into())  // "sbd"
+assert_eq!(to_ascii("ਗੁਰੂ".into()), "gurU");
+assert_eq!(to_ascii("ਸਬਦ".into()), "sbd");
 ```
 
 ```javascript
@@ -70,13 +72,13 @@ Converts ASCII-encoded (or mixed) Gurmukhi to normalized Unicode. Requires a [`U
 ```rust
 use gurmukhi::unicode::{to_unicode, UnicodeStandard};
 
-to_unicode("gurU".into(), UnicodeStandard::SantLipi) // "ਗੁਰੂ"
+assert_eq!(to_unicode("gurU".into(), UnicodeStandard::SantLipi), "ਗੁਰੂ");
 ```
 
 ```javascript
-import { toUnicode, UnicodeStandard } from 'gurmukhi'
+import { toUnicode } from 'gurmukhi'
 
-toUnicode('gurU', UnicodeStandard.SantLipi) // "ਗੁਰੂ"
+toUnicode('gurU', 'SantLipi') // "ਗੁਰੂ"
 ```
 
 #### UnicodeStandard
@@ -95,7 +97,7 @@ Called internally by `to_ascii` and `transcribe`, but also available directly wh
 ```rust
 use gurmukhi::unicode::normalize::normalize_unicode;
 
-normalize_unicode("ਅੌ".into()) // "ਔ" (decomposed → precomposed)
+assert_eq!(normalize_unicode("ਅੌ".into()), "ਔ"); // decomposed → precomposed
 ```
 
 ```javascript
@@ -111,18 +113,18 @@ Renders Gurmukhi text in another script. Each [`Script`](#script) target is an o
 ```rust
 use gurmukhi::transcribe::{transcribe, Script};
 
-transcribe("ਸੁਤੁ".into(), Script::LatinScholar) // "sutu"
-transcribe("ਸੁਤੁ".into(), Script::Latin)        // "sut"
-transcribe("ਜਾਨ".into(), Script::Latin)          // "jān"
-transcribe("ਕ".into(), Script::Devanagari)        // "क"
+assert_eq!(transcribe("ਸੁਤੁ".into(), Script::LatinScholar), "sutu");
+assert_eq!(transcribe("ਸੁਤੁ".into(), Script::Latin), "sut");
+assert_eq!(transcribe("ਜਾਨ".into(), Script::Latin), "jān");
+assert_eq!(transcribe("ਕ".into(), Script::Devanagari), "क");
 ```
 
 ```javascript
-import { transcribe, Script } from 'gurmukhi'
+import { transcribe } from 'gurmukhi'
 
-transcribe('ਸੁਤੁ', Script.LatinScholar) // "sutu"
-transcribe('ਸੁਤੁ', Script.Latin) // "sut"
-transcribe('ਕ', Script.Devanagari) // "क"
+transcribe('ਸੁਤੁ', 'LatinScholar') // "sutu"
+transcribe('ਸੁਤੁ', 'Latin') // "sut"
+transcribe('ਕ', 'Devanagari') // "क"
 ```
 
 #### Script
@@ -141,19 +143,18 @@ Detect and remove semantic features in Gurmukhi text. Features are composable �
 use gurmukhi::feature::{remove, vishraams};
 
 // Remove all vishram markers
-remove("ਸਬਦ. ਸਬਦ, ਸਬਦ; ਸਬਦ ॥".into(), vishraams())
-// "ਸਬਦ ਸਬਦ ਸਬਦ ਸਬਦ ॥"
+assert_eq!(remove("ਸਬਦ. ਸਬਦ, ਸਬਦ; ਸਬਦ ॥".into(), vishraams()), "ਸਬਦ ਸਬਦ ਸਬਦ ਸਬਦ ॥");
 ```
 
 ```javascript
-import { remove, vishraams, detect, Feature } from 'gurmukhi'
+import { remove, vishraams, detect } from 'gurmukhi'
 
 remove('ਸਬਦ. ਸਬਦ, ਸਬਦ; ਸਬਦ ॥', vishraams())
 // "ਸਬਦ ਸਬਦ ਸਬਦ ਸਬਦ ॥"
 
 // Detect features — returns character positions you can use with string.slice()
 const input = 'ਸਬਦ ॥੧॥'
-const match = detect(input, [Feature.NumberedEnding])[0]
+const match = detect(input, ['NumberedEnding'])[0]
 // { feature: "NumberedEnding", start: 4, end: 7 }
 input.slice(match.start, match.end) // "॥੧॥"
 ```
@@ -173,7 +174,7 @@ Independent facts about a line, each answering one question. None implies or exc
 
 | Function | Answers | How |
 | --- | --- | --- |
-| `is_heading(line)` | Does this line name a division rather than read as verse? | Structure (closes with `॥`, no vishraam, no trailing number) **and** a curated marker word or a short-numbered-marker shape. Structure alone over-fires on interior pauri and chhand lines. |
+| `is_heading(line)` | Does this line name a division rather than read as verse? | Structure (closes with `॥`, no trailing number) **and** a curated marker word or a short-numbered-marker shape. Structure alone over-fires on interior pauri and chhand lines. |
 | `is_moolmantar(line)` | Is this the mool mantar? | Exact lookup, vishraam marks stripped before comparing. Excludes the shorter "chhota" forms. |
 | `has_ikoankar(line)` | Does this line carry `ੴ`? | Contains the character. Most lines that do are ordinary headings, not the mool mantar. |
 | `is_colophon(line_id)`, `colophon_text(line_id)` | Is this line scripture-adjacent rather than scripture? | Lookup by line id. |
@@ -183,10 +184,10 @@ The first three take the line's text; the colophon pair take a line id, since a 
 ```rust
 use gurmukhi::feature::{has_ikoankar, is_heading, is_moolmantar};
 
-is_heading("ਰਾਗੁ ਗੋਂਡ ਬਾਣੀ ਭਗਤਾ ਕੀ ॥ ਕਬੀਰ ਜੀ ਘਰੁ ੧ ॥".into()) // true
-is_heading("ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ ॥".into()) // true — a heading that carries the mangal
-is_moolmantar("ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ ॥".into()) // false — the mangal alone is not the mool mantar
-has_ikoankar("ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ ॥".into())  // true
+assert!(is_heading("ਰਾਗੁ ਗੋਂਡ ਬਾਣੀ ਭਗਤਾ ਕੀ ॥ ਕਬੀਰ ਜੀ ਘਰੁ ੧ ॥".into()));
+assert!(is_heading("ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ ॥".into())); // a heading that carries the mangal
+assert!(!is_moolmantar("ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ ॥".into())); // the mangal alone is not the mool mantar
+assert!(has_ikoankar("ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ ॥".into()));
 ```
 
 #### Grouping helpers
@@ -195,7 +196,7 @@ Instead of remembering individual Feature variants, these functions return prese
 
 | Helper          | Returns                                       |
 | --------------- | --------------------------------------------- |
-| `vishraams()`   | `[VishramHeavy, VishramMedium, VishramLight]` |
+| `vishraams()`   | `[VishramLight, VishramMedium, VishramHeavy]` |
 | `lineEndings()` | `[RahaoEnding, NumberedEnding, BareEnding]`   |
 | `vowels()`      | `[VowelSign, VowelCarrier]`                   |
 | `modifiers()`   | `[Nukta, Adhak, Nasal, Accent, Visarga]`      |
@@ -222,6 +223,6 @@ If you're upgrading from `gurmukhi-utils` (JavaScript v2/v3), `gurmukhiutils` (P
 
 ## Community
 
-The easiest way to communicate is via [GitHub issues](https://github.com/shabados/gurmukhi-utils/issues). Please search for similar issues before opening a new one.
+The easiest way to communicate is via [GitHub issues](https://github.com/shabados/shabados/issues). Please search for similar issues before opening a new one.
 
 Join us on [Slack](https://chat.shabados.com/).

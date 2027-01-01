@@ -6,7 +6,7 @@ import { toUnicode, transcribe, remove, vishraams, UnicodeStandard, Script } fro
 
 const checks: [string, string, string][] = [
   ["toUnicode", toUnicode("gurU", UnicodeStandard.SantLipi), "ਗੁਰੂ"],
-  ["transcribe", transcribe("ਜਪੁ", Script.Latin), transcribe("ਜਪੁ", Script.Latin)],
+  ["transcribe", transcribe("ਸੁਤੁ", Script.Latin), "sut"],
   ["remove", remove("ਸਬਦ; ਸਬਦ", vishraams()), "ਸਬਦ ਸਬਦ"],
 ];
 
