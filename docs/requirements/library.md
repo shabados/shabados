@@ -213,7 +213,7 @@ enhancement.
 about a living tradition — what a particular jatha does, when a practice arose — and
 being confidently slightly wrong in an app used in gurdwaras is a real harm, because
 people repeat it. **Treat them as corpus content under the same citation-backed review
-as everything else** (CLAUDE.md, "Not your call"). This is not scripture, but it is
+as everything else** ([hard rules](../../CLAUDE.md#hard-rules)). This is not scripture, but it is
 adjacent to it.
 
 ### Open
