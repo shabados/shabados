@@ -95,9 +95,12 @@ piece. Only a request starts Sojhi. Pushing and replying don't.
    don't hold it for optional points: those can go in the next change. An approval covers
    the code it saw, so after more commits, ask again.
 
-The exception is where the table asks for a maintainer's yes. Ask in your session, once: a
-yes to the change is also a yes to merging it when Sojhi approves. GitHub can't check this
-one: agents work through our accounts, so it can't tell us apart.
+The exception is anything that needs a maintainer's yes: the last row of the table,
+[a decision that is ours to make](#when-an-agent-meets-a-decision), and
+[what stays with the maintainers](#what-stays-with-the-maintainers), such as removing a
+feature. Ask in your session, once: a yes to the change is also a yes to merging it when
+Sojhi approves, as long as it is still the change we agreed to. GitHub can't check this one:
+agents work through our accounts, so it can't tell us apart.
 
 *Not on yet: the rule on `main` that refuses a merge without the Ready check and Sojhi's
 approval.*
