@@ -29,7 +29,7 @@ You can validate the collection data by running `bun run collections:validate`.
 
 We use [Conventional Commits](https://www.conventionalcommits.org/) for commit messages. This helps us generate changelogs + auto-update the database. We use `commitlint` to enforce this as a git hook.
 
-A commit that only moves, merges, or normalises entries in `collections` — no code change alongside it — uses the `data:` type, e.g. `data: merge KJ2 into 2DH`. Code changes to this package still use `feat`/`fix`/`docs`/`chore` as usual.
+A commit that only moves, merges, or normalises entries in `collections` — no code change alongside it — uses the `data:` type, e.g. `data: merge KJ2 into 2DH`. Code changes to this package still use `feat`/`fix`/`docs`/`chore` as usual. Normalising still needs [a citation](#citing-a-data-change).
 
 ## Citing a data change
 
@@ -40,7 +40,8 @@ only the source can tell us.
 
 1. Find the asset. Each entry in a line names one or more under `assets`, and each has a file
    in `collections/assets` that says which publication and edition it is. If an entry names
-   several, check every one, or split the entry.
+   several, check every one, or split the entry. If the file doesn't say which edition, that
+   has to be settled first.
 2. Read the page in that same edition. Another edition, even by the same translator, doesn't
    count, because its wording can differ. Text made from a scan has its own mistakes, so look
    at the page itself.

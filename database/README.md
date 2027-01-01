@@ -216,7 +216,7 @@ Arth / Translation:
 ```shell
 Jaggi, Ratan S. Sri Dasam Granth. Gobind Sadan, New Delhi, www.gobindsadan.org/download/148/siri-dasam-granth/1363/dasam-granth-complete.pdf. Created 15 Sep 2007. Uploaded 02 Nov 2017. Accessed 22 Jan 2019.
 
-Kohli, Surindar S. Sri Dasam Granth Sahib. Vol. 1-3, 1st ed., Sikh National Heritage Trust, Birmingham, 2003.
+Kohli, Surinder S. Sri Dasam Granth Sahib. Vol. 1-3, 1st ed., Sikh National Heritage Trust, Birmingham, 2003.
 ```
 
 ### Bhai Gurdaas Ji
