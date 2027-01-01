@@ -123,13 +123,13 @@ description = "Generate React Native JSI bindings and turbo-module scaffolding"
 run = """
 #!/usr/bin/env bash
 set -euo pipefail
-(cd bindings/javascript && bun install --frozen-lockfile)
-rm -rf bindings/javascript/src/generated bindings/javascript/cpp/generated
-bun bindings/javascript/node_modules/.bin/ubrn generate jsi bindings \
+(cd bindings/react-native && bun install --frozen-lockfile)
+rm -rf bindings/react-native/src/generated bindings/react-native/cpp/generated
+bun bindings/react-native/node_modules/.bin/ubrn generate jsi bindings \
   --library target/release/libgurmukhi.so \
-  --ts-dir bindings/javascript/src/generated \
-  --cpp-dir bindings/javascript/cpp/generated
-(cd bindings/javascript && bunx ubrn generate jsi turbo-module --config ubrn.config.yaml gurmukhi && bunx tsc -p tsconfig.rn.json)
+  --ts-dir bindings/react-native/src/generated \
+  --cpp-dir bindings/react-native/cpp/generated
+(cd bindings/react-native && bunx ubrn generate jsi turbo-module --config ubrn.config.yaml gurmukhi && bunx tsc)
 """
 
 [tasks."generate:python"]
@@ -251,13 +251,28 @@ description = "Check the crate as crates.io would"
 run = "cargo publish --dry-run --locked"
 
 [tasks."pack:javascript"]
-description = "Pack the npm package (after generate:javascript and generate:react-native)"
+description = "Pack the npm package (after generate:javascript)"
 run = """
 #!/usr/bin/env bash
 set -euo pipefail
 mkdir -p out
 cp LICENSE bindings/javascript/
 (cd bindings/javascript && npm pack --pack-destination ../../out)
+"""
+
+[tasks."pack:react-native"]
+description = "Pack the React Native npm package (after generate:react-native, with the phone libraries built)"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+# npm packs whatever is there, so a missing library would be published as a broken package.
+for lib in android/src/main/jniLibs/{arm64-v8a,armeabi-v7a,x86_64}/libgurmukhi.a \
+  GurmukhiFramework.xcframework/Info.plist; do
+  [ -f "bindings/react-native/$lib" ] || { echo "$lib is missing" >&2; exit 1; }
+done
+mkdir -p out
+cp LICENSE bindings/react-native/
+(cd bindings/react-native && npm pack --pack-destination ../../out)
 """
 
 [tasks."pack:python"]
@@ -355,20 +370,20 @@ if [ -d bindings/ruby/lib/gurmukhi ]; then ln -sf "../../../../target/release/$l
 
 [tasks."smoke:javascript"]
 description = "Smoke test: JavaScript WASM"
-run = "bun bindings/javascript/smoke/wasm.ts"
+run = ["bun bindings/javascript/smoke/wasm.ts", "bun bindings/react-native/smoke/same-functions.ts"]
 
 [tasks."smoke:react-native"]
 description = "Smoke test: ubrn bindings via Node N-API runtime (no emulator)"
 run = """
 #!/usr/bin/env bash
 set -euo pipefail
-rm -rf bindings/javascript/smoke/napi
-bun bindings/javascript/node_modules/.bin/ubrn generate napi bindings \
+rm -rf bindings/react-native/smoke/napi
+bun bindings/react-native/node_modules/.bin/ubrn generate napi bindings \
   --library target/release/libgurmukhi.so \
-  --ts-dir bindings/javascript/smoke/napi \
+  --ts-dir bindings/react-native/smoke/napi \
   --lib-colocated
-cp target/release/libgurmukhi.so bindings/javascript/smoke/napi/
-bun bindings/javascript/smoke/native.ts
+cp target/release/libgurmukhi.so bindings/react-native/smoke/napi/
+bun bindings/react-native/smoke/native.ts
 """
 
 [tasks."smoke:python"]

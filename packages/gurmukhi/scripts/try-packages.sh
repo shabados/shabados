@@ -23,6 +23,6 @@ gem install --no-document "$(ruby -r rubygems/package \
 
 cp bindings/javascript/smoke/wasm.ts "$tmp/javascript"
 (cd "$tmp/javascript" && npm init -y >/dev/null && npm pkg set type=module &&
-  npm install --omit=peer "$here"/out/gurmukhi-*.tgz && node wasm.ts)
+  npm install "$here"/out/gurmukhi-*.tgz && node wasm.ts)
 
 (cd bindings/kotlin && gradle runSmoke -Ppackaged --quiet)

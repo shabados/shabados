@@ -58,7 +58,7 @@ JavaScript bindings go through post-processing: `scripts/flatten-wasm-namespace.
 1. Write the function in the appropriate `src/*.rs` module
 2. Annotate with `#[uniffi::export]`
 3. Add tests in `tests/`
-4. Add it to `bindings/javascript/src/index.rn.ts`, the React Native entry point, which is written by hand. `mise run smoke:javascript` fails if you forget
+4. Add it to `bindings/react-native/src/index.ts`, the React Native entry point, which is written by hand. `mise run smoke:javascript` fails if you forget
 5. Run `mise run generate:all` to regenerate all bindings
 
 The other bindings pick it up on their own.
@@ -78,6 +78,7 @@ src/
   helpers.rs              # Internal macros (pipe!, translation_map!, regex!)
 bindings/
   javascript/             # npm package (WASM)
+  react-native/           # npm package for React Native (JSI)
   python/                 # PyPI package
   ruby/                   # RubyGems gem
   kotlin/                 # Gradle / JNA

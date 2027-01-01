@@ -1,3 +1,6 @@
+# What the native code is called. Without it, the generator uses the npm package's name.
+name: gurmukhi
+
 rust:
   directory: ../..
   manifestPath: Cargo.toml
@@ -24,4 +27,5 @@ ios:
     - aarch64-apple-ios-sim
 
 noOverwrite:
-  - src/index.rn.ts
+  - src/index.ts
+  - Gurmukhi.podspec # its tag is gurmukhi-v<version>, which the generator doesn't know

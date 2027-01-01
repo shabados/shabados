@@ -104,14 +104,14 @@ jobs:
       - run: cargo install cargo-ndk --version 4.1.2 --locked
         if: matrix.platform == 'android'
       - run: bun install --frozen-lockfile
-        working-directory: packages/gurmukhi/bindings/javascript
+        working-directory: packages/gurmukhi/bindings/react-native
       - run: bunx ubrn build ${{ matrix.platform }} --config ubrn.config.yaml --release
-        working-directory: packages/gurmukhi/bindings/javascript
+        working-directory: packages/gurmukhi/bindings/react-native
       - uses: actions/upload-artifact@v7
         with:
           name: react-native-${{ matrix.platform }}
           if-no-files-found: error
-          path: packages/gurmukhi/bindings/javascript/${{ matrix.path }}
+          path: packages/gurmukhi/bindings/react-native/${{ matrix.path }}
 
   pack:
     name: Pack
@@ -149,15 +149,16 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: react-native-android
-          path: packages/gurmukhi/bindings/javascript/android/src/main/jniLibs
+          path: packages/gurmukhi/bindings/react-native/android/src/main/jniLibs
       - uses: actions/download-artifact@v8
         with:
           name: react-native-ios
-          path: packages/gurmukhi/bindings/javascript/GurmukhiFramework.xcframework
+          path: packages/gurmukhi/bindings/react-native/GurmukhiFramework.xcframework
       - run: mise run pack:python $TARGETS
       - run: mise run pack:ruby $TARGETS
       - run: mise run pack:kotlin $TARGETS
       - run: mise run pack:javascript
+      - run: mise run pack:react-native
       - run: mise run publish:dry-run
       - uses: actions/upload-artifact@v7
         with:

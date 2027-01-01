@@ -1,9 +1,8 @@
 // React Native entry point. Hand-maintained (listed in ubrn.config.yaml noOverwrite).
 //
-// Presents the same public surface as the wasm bindings (generated/wasm/gurmukhi.d.ts):
-// string-literal enums rather than the numeric TS enums ubrn generates. The two entry
-// points must stay interchangeable — `import { toUnicode } from "gurmukhi"` behaves
-// identically under Metro (this file) and every other bundler (wasm entry).
+// Presents the same functions and types as the gurmukhi package, which runs WASM:
+// string-literal enums rather than the numeric TS enums ubrn generates. The two must stay
+// interchangeable, so that code shared by an app and a website only changes its import.
 import installer from './NativeGurmukhi';
 import * as gen from './generated/gurmukhi';
 
