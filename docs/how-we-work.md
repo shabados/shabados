@@ -227,13 +227,26 @@ app release.
 
 - **Trunk-based development.** Work lands on `main` in small pull requests. There are no
   long-lived branches.
+- **Everything we release uses release-please.** For each app and package it keeps one
+  release pull request open, listing what has landed since the last release. Merging that
+  pull request is the release, so each one has a version, a changelog and an exact record
+  of what is in it.
 - **Packages published to a registry** (`database`, `packages/sant-lipi`, and
-  `packages/gurmukhi` once release-please can read its version) use release-please. Its
-  release PRs merge without a person.
-- **Apps ship on a weekly train**, with a switch to ship sooner. Each change leaves
-  material for the release notes as it lands. At train time, one editorial pass looks
-  at the whole release: it picks the lead, pairs what belongs together, and leaves
-  things out. The what's-new ships inside the app and can be refreshed online.
+  `packages/gurmukhi` once it is set up) release when there is something to release. Their
+  release pull requests merge without a person.
+- **Apps release weekly**, by merging their release pull request, and sooner when it helps.
+  The new mobile apps join when they are rebuilt, and then go on to the stores. Presenter v2
+  won't be released again, so its release pull request stays open and unmerged.
+- **Unfinished work stays hidden.** A release ships whatever is on `main`. So when a feature
+  lands in parts, people can't see it or reach it until the last part is in.
+- **Check an app before releasing it.** An agent goes through the list, tries the app as it
+  would ship, and holds the release if anything is half done.
+- **What's new is edited, not listed.** Each change leaves material for it as it lands. At
+  release time, one editorial pass looks at the whole release: it picks the lead, pairs what
+  belongs together, and leaves things out. It ships inside the app and can be refreshed
+  online.
+
+*Not on yet: the weekly app release.*
 
 ## Sojhi in Slack and iMessage
 
