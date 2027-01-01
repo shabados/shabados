@@ -1,6 +1,6 @@
 # Library
 
-Draft, 2026-09-03. Specified by the author; open questions at the end are blocking.
+Draft, 2026-09-03. [Raw material, not constraints](README.md).
 Platform-neutral.
 
 The Library is **where you find something to read**. Its counterpart is
@@ -242,7 +242,7 @@ ignored is still identifiable; a person doing a yearly paath renames it to
 a snapshot, and there is no separate act of saving progress.
 
 **`Save to collection…`** is the other title-menu action: definitely available on a
-line-group, and possibly on an ang (open question 5).
+line-group, and possibly on an ang (open question 6).
 
 **A bookmark always has a position; a goal is optional.** A plain "come back to this"
 bookmark carries no target and no streak. **Several can exist at once**, including
@@ -490,7 +490,7 @@ What it reports:
 require a retention period at all.
 None has been decided, so this feature cannot be built without answering it — a year in
 review silently establishes "we keep everything for at least
-a year" as policy (open question 4).
+a year" as policy (open question 3).
 
 **Decided: the framing is positive throughout.** The purpose is building better
 habits, not auditing. "Nitnem on 203 days" and "you missed 162 days" are the same
@@ -501,7 +501,7 @@ the concept is settled, the wording is not.
 **Whether it can be shared is a separate decision from whether it exists.** A
 year-end summary is shareable by design in every product it is borrowed from, and
 here it would be a public statement about someone's religious practice. Open
-question 5.
+question 4.
 
 ## Periods, and the clock
 

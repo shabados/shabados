@@ -1,14 +1,13 @@
 # Reading shell
 
-Draft, 2026-09-03. Specified by the author; open questions at the end are blocking.
+Draft, 2026-09-03. [Raw material, not constraints](README.md).
 Covers the **frame around the text** — the viewer, the two sidebars, their headers,
 and the gestures between them. What the text itself looks like is
 [display-controls.md](display-controls.md); what the Journeys sidebar lists is
 [journeys.md](journeys.md).
 
-**Layer note.** This is **layer 1** — what must be observably true, on every
-platform.
-It carries no gesture names, no icon names, and no framework names; those are
+**This page says what should be observably true, on every platform.** It carries no
+gesture names, no icon names, and no framework names; those are
 [interaction.md](../interaction.md) and [`packages/design/icons.md`](../../packages/design/icons.md).
 
 **Scope note.** This is the app on every platform, not a mobile-only design. `apps/ios` and
@@ -709,7 +708,7 @@ list, not a new one, is what should be presented.
   button opens it and closes it.
 - **Swipe direction.** Rightward on the viewer ⇒ Journeys; leftward from rest ⇒
   nothing. Asserted on both platforms, including with the device in RTL locale — see
-  open question 2.
+  [interaction.md](../interaction.md#open-questions) question 4.
 - **Controls closes on a tap outside**, and the tap does not reach the reader: no
   line is tapped, nothing scrolls.
 - **The bars follow the scroll.** A drag onward hides them; a drag back, or reaching
@@ -740,8 +739,8 @@ list, not a new one, is what should be presented.
 2. **Does `Current` disappear or empty when a journey ends?** A section that vanishes
    makes the sidebar jump; one that lingers with stale tabs lies about what is open.
 2. **Can a tab be closed from `Current`?** Browsers make this the most-used control
-   on a tab. Whether it also edits the journey's timeline is
-   [journeys.md](journeys.md#open-questions) question 3.
+   on a tab. What closing does to the journey's timeline is in
+   [journeys.md](journeys.md#closing-a-tab).
 3. **How many Tracker rows show before `See all goals`, and in what order?** Due
    today, most overdue, and largest streak-at-risk are three different orders, and a
    tracker that shows the wrong three is worse than one that shows none.

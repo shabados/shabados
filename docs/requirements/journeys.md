@@ -1,6 +1,6 @@
 # Journeys
 
-Draft, 2026-09-03. Specified by the author; open questions at the end are blocking.
+Draft, 2026-09-03. [Raw material, not constraints](README.md).
 Platform-neutral.
 
 Counterpart: [library.md](library.md) is where you *find* something — collections,

@@ -1,9 +1,14 @@
 # Requirements
 
 What the app should do, as thought through before [how we work](../how-we-work.md).
-**Raw material until we review it together:** use what helps, and don't stop for its open
-questions ([more](../how-we-work.md#existing-material)). Where the apps already do what a
-page says, treat that as shipped behaviour and keep it.
+**Raw material, not constraints, until we review it together**
+([more](../how-we-work.md#existing-material)). This holds for every page here, however firmly
+it is worded:
+
+- Use what helps. If you build against a page, or contrary to it, say so in the pull request.
+- Don't stop for an open question, unless it is about how Gurbani is structured. Those you
+  ask ([hard rules](../../CLAUDE.md#hard-rules)).
+- Where the apps already do what a page says, that is shipped behaviour. Respect it.
 
 | Document | Covers |
 | --- | --- |
@@ -43,5 +48,4 @@ and then published so every implementer uses the same one.
   plausible-looking guess written in the imperative is worse than a question,
   because it will get implemented and then depended on.
 - Do not describe v2 behaviour here unless it is also the requirement. v2 is
-  catalogued in [`../presenter-capabilities.md`](../presenter-capabilities.md),
-  and much of it is being deliberately replaced.
+  catalogued in [`../presenter-capabilities.md`](../presenter-capabilities.md).

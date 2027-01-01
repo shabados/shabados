@@ -1,6 +1,6 @@
 # Data model
 
-Draft, 2026-08-25. Open questions at the end are blocking — do not guess them.
+Draft, 2026-08-25. [Raw material, not constraints](README.md).
 What the corpus *is* and how it is identified; [corpus.md](corpus.md) covers how it
 is distributed.
 

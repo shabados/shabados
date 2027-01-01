@@ -1,6 +1,6 @@
 # Search
 
-Draft, 2026-08-25. Open questions at the end are blocking — do not guess them.
+Draft, 2026-08-25. [Raw material, not constraints](README.md).
 Replaces v2's search; [presenter-capabilities.md §3](../presenter-capabilities.md)
 describes what is being replaced, not the target.
 
@@ -174,4 +174,4 @@ differ most. Remote results carry canonical IDs too, so they collapse the same w
    never implemented. How do they interact with these tiers?
 8. **Which fuzzy approach** of the three above?
 9. **Which asset's rendering is shown for a collapsed result** — see
-   [data-model.md](data-model.md#open-questions) question 3.
+   [data-model.md](data-model.md#open-questions) question 2.

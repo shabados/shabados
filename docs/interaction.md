@@ -1,7 +1,8 @@
 # Interaction
 
-Draft, 2026-09-02. How each platform delivers a requirement, where the platforms
-genuinely differ. What must be true everywhere is in [requirements/](requirements/).
+Draft, 2026-09-02. [Raw material, not constraints](how-we-work.md#existing-material).
+How each platform delivers a requirement, where the platforms genuinely differ. What
+should be true everywhere is in [requirements/](requirements/).
 
 **This document holds judgements, not lookups.** Icon mappings are data and live in
 [`packages/design/icons.md`](../packages/design/icons.md), generated into both apps by
@@ -15,7 +16,7 @@ markdown table of symbol names is a promise, and a generator is enforcement.
 | Answer | Goes in |
 | --- | --- |
 | No | [`requirements/`](requirements/) — platform-neutral, checkable everywhere |
-| Yes, and it is a lookup | `brand/`, generated |
+| Yes, and it is a lookup | [`packages/design/`](../packages/design/), generated |
 | Yes, and it is a judgement | here |
 
 ## What a judgement is
@@ -58,7 +59,7 @@ afterwards.
 **Three tests of whether something belongs here.** It is a judgement if: a reasonable
 engineer on the other platform would choose differently; the choice cannot be checked
 by a test that runs on both; and the requirement stays true either way. A fact that
-fails all three is a lookup, and belongs in `brand/`.
+fails all three is a lookup, and belongs in `packages/design/`.
 
 ## Interactions
 

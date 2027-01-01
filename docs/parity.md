@@ -4,7 +4,9 @@
 first, shell by shell, so an agent can tell in one table whether a requirement is
 built anywhere, everywhere, or nowhere — without reading each app's source to find
 out. It says what exists in code today, checked against that code. **Not a target
-list** — [direction](direction.md) and the issues say what comes next, and a requirement with no ✅ yet is not a bug.
+list** — [direction](direction.md) and the issues say what comes next, and a requirement
+with no ✅ yet is not a bug. The requirements it links to are
+[raw material](requirements/README.md).
 
 **Update the row in the same pull request that ships or changes it.** A stale ✅ is worse
 than a missing one — it tells the next agent a thing works when it does not, and

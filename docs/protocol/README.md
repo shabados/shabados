@@ -2,8 +2,8 @@
 
 **Status: not yet written.**
 
-- **Behavioural requirements live in [`../requirements/`](../requirements/)** and
-  are the source of truth.
+- **How things should behave is explored in [`../requirements/`](../requirements/)**,
+  which is raw material until we review it.
 - **This directory holds the wire contract**: message *semantics* (derived from
   requirements, reviewed by humans) and message *schemas* (generated from the
   implementation, pinned at a release boundary, validated against `fixtures/`).
