@@ -10,6 +10,8 @@ been tried. It is guidance, so check it.
 open apps/ios/ShabadOS.xcodeproj   # then ⌘R
 ```
 
+- **Xcode needs the gurmukhi bindings first.** `apps/build.sh` builds them when they are
+  missing ([how](../README.md#packagesgurmukhi-in-the-apps)). Xcode doesn't.
 - **New files need no project edit.** The project picks up any `.swift` file under
   `ShabadOS/`.
 - **Simulator builds are Apple Silicon only.** The gurmukhi xcframework has no Intel

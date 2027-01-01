@@ -32,8 +32,10 @@ is **generated from one source** rather than written twice:
 | `packages/design/icons.md` | `packages/design/scripts/generate-icons.mjs` | `AppIcons.swift`, `AppIcons.kt` |
 | `database/collections` | `database/scripts/export-bundled-banis.ts` | `banis.json` into both apps |
 
-`apps/build.sh` runs all three, so a stale generated file cannot reach a build. Never
-edit the outputs — they are overwritten.
+`apps/build.sh` runs the two design generators on every build. **It exports `banis.json`
+only when that is missing, so a stale copy does reach a build.** After a change in
+`database/`, run `bun run database:export-bundled` there. `bun run check` fails if the
+copies have fallen behind. Never edit the outputs — they are overwritten.
 
 ## packages/gurmukhi in the apps
 
@@ -65,8 +67,7 @@ cd packages/gurmukhi && mise run android   # Kotlin bindings and a library per A
 `IPHONEOS_DEPLOYMENT_TARGET` renders as *nothing* — no error, no placeholder, a blank
 button in front of a congregation. Every symbol's minimum iOS version is recorded in
 `packages/design/icons.md` (verified against the system symbol database) and compared against
-the target read from the project file. It already caught one: `translate` is iOS 17.4
-against a 17.0 target, and now carries a fallback. Its *warnings* — a `Use Lucide`
+the target read from the project file. Its *warnings* — a `Use Lucide`
 icon with no iOS imageset (which draws blank), Android drawables not yet imported —
 are work not done yet, and do not stop a build; the iOS release steps check for them
 before archiving.
@@ -81,7 +82,7 @@ Decided: **stay sRGB.** Every colour is well inside the gamut, so P3/HDR buys
 nothing visible and costs predictability on unknown projector hardware. OKLCH is
 valuable for *authoring*, not output.
 
-Bundled content: the 7 Nitnem banis, ~186 KB, and `SantLipi-VF.ttf` v0.35.0
+Bundled content: the 7 Nitnem banis and `SantLipi-VF.ttf` v0.35.0
 (OFL-1.1-RFN — bundling unmodified is fine; a *modified* build must be renamed).
 
 ## Store identity
@@ -92,28 +93,3 @@ publishes a new app and forfeits the listing.**
 Both stores say **no data collected**, and it is true: no network, no permissions, no
 SDKs. The [privacy policy](https://www.shabados.com/privacy/) says the same. Anything that
 changes this has to change all of them in the same release.
-
-## Toolchain traps
-
-Every Android build failure in this project's history was two independently
-versioned pieces disagreeing. iOS has none of this because Apple ships compiler,
-SDK, and build system as one versioned unit.
-
-- **AGP declares a minimum Gradle version and enforces it by number**, regardless of
-  which APIs it uses. AGP 9.2.1 requires Gradle **≥ 9.4.1**. Inspecting jars for
-  missing Gradle classes looks like it should answer this and does not — let the
-  sync report the minimum.
-- **`libs.versions.toml`'s `kotlin` must equal the Kotlin that AGP embeds.** AGP
-  9.2.1's POM depends on `kotlin-gradle-plugin:2.2.10`, so the Compose compiler
-  plugin is 2.2.10. Read it from the POM; do not use the latest Kotlin release.
-- **No `kotlin-android` plugin.** AGP 9 has Kotlin built in and rejects it. It also
-  removed `kotlinOptions` from the android extension with no replacement — Kotlin
-  follows `compileOptions`.
-- **`compileSdk` is inferred** from the newest installed platform, because minor SDK
-  releases exist: `android-36.1` is a different directory from `android-36`, and a
-  literal `compileSdk = 36` fails. `targetSdk` is pinned — it changes runtime
-  behaviour and must not depend on the build machine.
-
-Two Android Studio suggestions are **deliberately declined**; see
-[android/FINDINGS.md](android/FINDINGS.md#versions) before
-actioning either.
