@@ -2,7 +2,8 @@
 # Publishes the packages in out/ to every registry. Run by gurmukhi-publish.yml.
 #
 # A published version can never be replaced, so:
-# - DRY_RUN=1 says what it would publish, and publishes nothing.
+# - DRY_RUN=1 publishes nothing. It says what it would publish, and runs the same command
+#   with the tool's own --dry-run, so a wrong argument shows up here and not in a release.
 # - It stops before the first registry if any secret is missing, so a release isn't left half
 #   done.
 # - It skips what a registry already has, so a run that failed can be run again.
@@ -41,6 +42,9 @@ publish() {
     echo "already there: $what"
   elif [ -n "${DRY_RUN:-}" ]; then
     echo "would publish: $what"
+    # RubyGems has no dry run. Cargo's builds the crate from a clean checkout, which
+    # pack:rust has done by now.
+    case $1 in gem | cargo) ;; *) "$@" --dry-run ;; esac
   else
     echo "publishing: $what"
     "$@"
@@ -50,11 +54,11 @@ publish() {
 # Maven Central first: it checks the most, so it is the likeliest to refuse.
 maven() {
   cd bindings/kotlin
-  ORG_GRADLE_PROJECT_mavenCentralUsername=$MAVEN_USERNAME \
-    ORG_GRADLE_PROJECT_mavenCentralPassword=$MAVEN_PASSWORD \
-    ORG_GRADLE_PROJECT_signingInMemoryKey=$MAVEN_SIGNING_KEY \
-    ORG_GRADLE_PROJECT_signingInMemoryKeyPassword=$MAVEN_SIGNING_PASSWORD \
-    gradle publishToMavenCentral
+  ORG_GRADLE_PROJECT_mavenCentralUsername=${MAVEN_USERNAME:-} \
+    ORG_GRADLE_PROJECT_mavenCentralPassword=${MAVEN_PASSWORD:-} \
+    ORG_GRADLE_PROJECT_signingInMemoryKey=${MAVEN_SIGNING_KEY:-} \
+    ORG_GRADLE_PROJECT_signingInMemoryKeyPassword=${MAVEN_SIGNING_PASSWORD:-} \
+    gradle publishToMavenCentral "$@"
   cd ../..
 }
 pom=$(fetch "https://repo1.maven.org/maven2/com/shabados/gurmukhi/$version/gurmukhi-$version.pom")
@@ -79,8 +83,9 @@ done
 
 npm_package=$(fetch https://registry.npmjs.org/gurmukhi)
 has=$(jq -r --arg v "$version" '.versions[$v] // empty | 1' <<<"${npm_package:-{\}}")
+# The ./ matters: npm reads out/name as a repository on GitHub.
 NODE_AUTH_TOKEN=${NPM_TOKEN:-} publish "npm gurmukhi@$version" "$has" \
-  npm publish "out/gurmukhi-$version.tgz" --access public
+  npm publish "./out/gurmukhi-$version.tgz" --access public
 
 crates=$(fetch https://index.crates.io/gu/rm/gurmukhi)
 has=$(jq -r --arg v "$version" 'select(.vers == $v) | 1' <<<"$crates")
