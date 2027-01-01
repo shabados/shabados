@@ -2,9 +2,9 @@
 
 Draft, 2026-08-25. [Raw material, not constraints](README.md).
 
-How devices find each other and share a session. Replaces v2's arrangement, where
-the desktop app always served and the operator read an IP address off an About
-screen and typed it into another device.
+How devices find each other and share a session. Proposes a replacement for v2's
+arrangement, where the desktop app always served and the operator read an IP
+address off an About screen and typed it into another device.
 
 ## Roles
 
