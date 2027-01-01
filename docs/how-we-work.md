@@ -21,11 +21,12 @@ an agent that noticed something. There is one kind of issue. GitHub's Feature, B
 types only describe it, and a big feature can hold smaller issues.
 
 Sojhi files issues, so they come from one place under one name:
-`gh workflow run issue.yml -f title='…' -F body=@issue.md -f type=Bug`.
+`gh workflow run issue.yml -f title='…' -F body=@issue.md -f type=Bug`. The run's log has the
+new issue's link. To move it on: `gh issue edit <number> --add-label Ready`.
 
 | Stage | What it means |
 | --- | --- |
-| **New** (no label) | Filed, and waiting for one of us to decide |
+| **New** (no stage label) | Filed, and waiting for one of us to decide |
 | **Shaping** | Wanted, but something has to be decided first |
 | **Ready** | One of us said yes. An agent can start |
 | **Building** | An agent is on it, and its session is linked |
@@ -34,7 +35,8 @@ Sojhi files issues, so they come from one place under one name:
 **Only a maintainer makes something Ready.** An issue is advice, and the best answer is often
 part of something bigger. So agents sort, research and suggest, and build nothing until one
 of us says yes, however small the fix. Asking for something in a session is a yes: the agent
-files the issue, marks it Ready and starts.
+files the issue, marks it Ready and starts. Regular work we have already agreed, such as the
+weekly release and the digest, needs no new yes each time.
 
 **Ready also means clear.** The issue says:
 
@@ -133,7 +135,7 @@ piece. Only a request starts Sojhi. Pushing and replying don't.
 Where the table asks for a maintainer's yes, ask in your session and wait for it. GitHub
 can't check this one: agents work through our accounts, so it can't tell us apart.
 
-*Not on yet: the rule on `main` that refuses a merge without the Ready check and Sojhi's
+*Not on yet: the rule on `main` that refuses a merge without GitHub's `Ready` check (not the label) and Sojhi's
 approval.*
 
 ## Proof
@@ -149,7 +151,8 @@ Every pull request shows that it works:
 
 When the work is done, its proof goes on the issue. The best single piece of it, whether a
 picture, a video or a sound, also goes in the `#progress` channel in Slack, with a line on
-what changed for people. That channel is public.
+what changed for people. That channel is public, so nothing unannounced goes there. These
+posts don't wait for a maintainer.
 
 *Not on yet: posting to `#progress`, which waits for Sojhi to be in Slack.*
 
