@@ -11,6 +11,9 @@ Done means someone can trust the change without installing it. Say what you coul
 
 - `./apps/build.sh ios --run` or `./apps/build.sh android --run`, from the root of the
   repo. It writes outside the project, so a sandboxed shell stops it.
+- If `packages/gurmukhi` or `database/` changed, rebuild what the app takes from them first,
+  or you will be looking at the old behaviour
+  ([how](../../../apps/README.md#what-is-shared-and-how)).
 - If you have a simulator tool, use it to look at the app and to tap. Don't ask a
   maintainer to look for you.
 

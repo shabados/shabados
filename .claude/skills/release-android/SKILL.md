@@ -23,6 +23,11 @@ What is the same for both stores is in [apps/README.md](../../../apps/README.md#
    `brand/assets/lotus.svg`.
 4. **Confirm `targetSdk 36` is still current** — Play's target-API requirement is
    the actual deprecation pressure here.
+5. **Rebuild `packages/gurmukhi`**: `cd packages/gurmukhi && mise run android`.
+   `apps/build.sh` only builds it when it is missing, not when it is out of date.
+6. **Build the bundle Play takes**: `cd apps/android && ./gradlew bundleRelease`. Then try
+   a release build on a phone, because it can crash where a debug build doesn't
+   ([why, and how to install one](../../../apps/android/FINDINGS.md#speed-and-release-builds)).
 
 ## Signing
 

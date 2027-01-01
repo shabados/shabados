@@ -17,4 +17,4 @@ cd apps/android && ./gradlew testDebugUnitTest       # the tests, no device need
 - **`app/src/main/assets/banis.json` is generated** by `bun run database:export-bundled` in
   `database/`. Never edit it by hand.
 - **Don't raise versions on their own.** AGP, Gradle and Kotlin have to agree
-  ([toolchain traps](../README.md#toolchain-traps)).
+  ([versions](FINDINGS.md#versions)).
