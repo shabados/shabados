@@ -363,3 +363,85 @@ fn variation_selectors_are_sorted() {
     assert_eq!(normalize_unicode(sorted.to_string()), sorted);
     assert_eq!(to_ascii(unsorted.to_string()), "qî");
 }
+
+#[rstest]
+#[case::three("\u{fe02}\u{fe01}\u{fe00}\u{0a2f}", "\u{fe00}\u{fe01}\u{fe02}\u{0a2f}")]
+#[case::not_before_gurmukhi("\u{fe01}\u{fe00}a", "\u{fe01}\u{fe00}a")]
+fn variation_selectors_are_sorted_only_before_gurmukhi(
+    #[case] input: String,
+    #[case] expected: String,
+) {
+    assert_eq!(unicode::normalize::normalize_unicode(input), expected);
+}
+
+/// `normalize_unicode` promises a canonical form, and `to_unicode` returns one. A form is
+/// only canonical if normalising it again changes nothing. Inputs are code points here,
+/// because most of them can't be told apart on screen.
+fn assert_stable(input: &str) {
+    let fns: [(&str, fn(String) -> String); 3] = [
+        ("normalize_unicode", unicode::normalize::normalize_unicode),
+        ("to_unicode, Sant Lipi", to_unicode_sant_lipi),
+        ("to_unicode, Unicode Consortium", to_unicode_consortium),
+    ];
+
+    for (name, f) in fns {
+        let once = f(input.to_string());
+        let twice = f(once.clone());
+        assert!(
+            once == twice,
+            "{name} of {}: once gives {}, twice gives {}",
+            input.escape_unicode(),
+            once.escape_unicode(),
+            twice.escape_unicode(),
+        );
+    }
+}
+
+#[rstest]
+#[case("\u{0a71}\u{0a71}\u{0a02}")]
+#[case("\u{0a71}\u{0a02}\u{0a71}")]
+#[case("\u{0a02}\u{0a71}\u{0a71}")]
+fn normalize_sorts_what_it_composes_test(#[case] input: String) {
+    assert_eq!(
+        unicode::normalize::normalize_unicode(input),
+        "\u{0a01}\u{0a71}"
+    );
+}
+
+#[rstest]
+// Composing one pair brings the next together
+#[case::two_pairs("\u{0a71}\u{0a71}\u{0a02}\u{0a02}")]
+// A mark after the second subjoined letter belongs before the first
+#[case::two_subjoined("\u{0a4d}\u{0a30}\u{0a4d}\u{0a39}\u{0a3c}")]
+// The virama and the yayya only meet once the X is mapped
+#[case::virama_then_ascii_yayya("\u{0a4d}X")]
+// The Unicode Consortium form puts the bindi after the bihari, so it has to be sorted again
+#[case::tippi_then_bindi_before_bihari("\u{0a70}\u{0a02}\u{200d}\u{0a40}")]
+#[case::repeated_selector("\u{fe00}\u{fe01}\u{fe01}\u{0a2f}")]
+fn conversion_is_stable_test(#[case] input: String) {
+    assert_stable(&input);
+}
+
+#[test]
+fn virama_then_ascii_yayya_test() {
+    assert_eq!(to_unicode_sant_lipi("\u{0a4d}X".into()), "\u{fe00}\u{0a2f}");
+}
+
+/// Tries every string of up to four of the characters whose handling depends on what is
+/// beside them, since hand-picked cases missed all of the above.
+#[test]
+fn conversion_is_stable_for_every_short_string_test() {
+    const CHARS: [char; 13] = [
+        '\u{0a2f}', '\u{0a30}', '\u{0a4d}', '\u{0a3c}', '\u{0a40}', '\u{0a01}', '\u{0a02}',
+        '\u{0a70}', '\u{0a71}', '\u{200d}', '\u{fe00}', '\u{fe01}', 'X',
+    ];
+
+    let mut strings = vec![String::new()];
+    for _ in 0..4 {
+        strings = strings
+            .iter()
+            .flat_map(|s| CHARS.iter().map(move |c| format!("{s}{c}")))
+            .collect();
+        strings.iter().for_each(|s| assert_stable(s));
+    }
+}

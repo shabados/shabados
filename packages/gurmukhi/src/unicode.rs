@@ -1,4 +1,6 @@
-use crate::helpers::{pipe, replace_regex, replace_str, translate_str, translation_map};
+use crate::helpers::{
+    pipe, replace_regex, replace_str, translate_str, translation_map, until_stable,
+};
 
 pub mod normalize;
 
@@ -152,6 +154,8 @@ const ASCII_TO_SANT_LIPI_MAP: fn(char) -> String = translation_map!(
 /// Handles both legacy ASCII input (GurmukhiAkhar-style) and existing Unicode
 /// Gurmukhi, normalizing everything to a consistent representation.
 ///
+/// Converting the result again changes nothing.
+///
 /// # Note
 ///
 /// Converting yayya (ਯ) variants with an open top using
@@ -160,23 +164,26 @@ const ASCII_TO_SANT_LIPI_MAP: fn(char) -> String = translation_map!(
 /// [`UnicodeStandard::SantLipi`] to preserve these distinctions.
 #[uniffi::export]
 pub fn to_unicode(input: String, standard: UnicodeStandard) -> String {
-    pipe!(
-        input,
-        // Convert any existing Unicode Gurmukhi to Sant Lipi standard
-        replace_str(UNICODE_CONSORTIUM_TO_SANT_LIPI_REPLACEMENTS),
-        // Move ASCII sihari before mapping
-        replace_regex!(r"(i)([\a-zA-Z|^&Îîï])", "${2}${1}"),
-        // Map any ASCII to Sant Lipi standard
-        replace_str(ASCII_TO_SANT_LIPI_REPLACEMENTS),
-        translate_str(ASCII_TO_SANT_LIPI_MAP),
-        normalize::normalize_unicode,
-        |s| {
-            match standard {
-                UnicodeStandard::UnicodeConsortium => {
-                    replace_str(SANT_LIPI_TO_UNICODE_CONSORTIUM_REPLACEMENTS)(s)
-                }
-                _ => s,
+    // Mapping ASCII can complete a sequence that the first step looks for, and the Unicode
+    // Consortium replacements can leave marks out of order.
+    until_stable(input, |text| {
+        let sant_lipi = pipe!(
+            text,
+            // Convert any existing Unicode Gurmukhi to Sant Lipi standard
+            replace_str(UNICODE_CONSORTIUM_TO_SANT_LIPI_REPLACEMENTS),
+            // Move ASCII sihari before mapping
+            replace_regex!(r"(i)([\a-zA-Z|^&Îîï])", "${2}${1}"),
+            // Map any ASCII to Sant Lipi standard
+            replace_str(ASCII_TO_SANT_LIPI_REPLACEMENTS),
+            translate_str(ASCII_TO_SANT_LIPI_MAP),
+            normalize::normalize_unicode
+        );
+
+        match standard {
+            UnicodeStandard::UnicodeConsortium => {
+                replace_str(SANT_LIPI_TO_UNICODE_CONSORTIUM_REPLACEMENTS)(sant_lipi)
             }
+            UnicodeStandard::SantLipi => sant_lipi,
         }
-    )
+    })
 }

@@ -2,7 +2,9 @@ use const_format::{concatcp, formatcp};
 use once_cell::sync::OnceCell;
 use std::collections::HashMap;
 
-use crate::helpers::{build_order_map, pipe, regex, replace_regex, replace_str, sort_by_order_map};
+use crate::helpers::{
+    build_order_map, pipe, regex, replace_regex, replace_str, sort_by_order_map, until_stable,
+};
 
 /// Uses single char representations of constructed characters
 fn sanitize_unicode(input: String) -> String {
@@ -186,12 +188,18 @@ pub(crate) fn decompose_nukta(input: String) -> String {
 ///    Gurmukhi characters into canonical sequence
 /// 3. **Precomposed form sanitization** — replaces decomposed vowel sequences
 ///    (carrier + matra) with their single-character equivalents
+///
+/// Normalizing the result again changes nothing.
 #[uniffi::export]
 pub fn normalize_unicode(input: String) -> String {
-    pipe!(
-        input,
-        sort_diacritics,
-        sort_variation_selectors,
-        sanitize_unicode
-    )
+    // A composed character can belong earlier than the two it replaced, or sit beside
+    // another it composes with.
+    until_stable(input, |text| {
+        pipe!(
+            text,
+            sort_diacritics,
+            sort_variation_selectors,
+            sanitize_unicode
+        )
+    })
 }

@@ -39,6 +39,7 @@ pub(crate) fn replace_str(replacements: &[(&str, &str)]) -> impl Fn(String) -> S
     }
 }
 
+// The first pattern a call site sees is kept for good, so it must be a constant.
 macro_rules! regex {
     ($re:expr $(,)?) => {{
         static RE: once_cell::sync::OnceCell<regex::Regex> = once_cell::sync::OnceCell::new();
@@ -78,6 +79,23 @@ macro_rules! replace_regex {
 }
 
 pub(crate) use replace_regex;
+
+/// Repeats `pass` until it changes nothing, for passes whose later steps can leave work for
+/// their earlier ones. What comes out is stable by construction: running it again is a no-op.
+///
+/// `pass` must always get there, or this never returns. Ours do, because each change moves
+/// marks closer to their order or shortens the text. Where one step reverses another, as
+/// converting to Sant Lipi and back does, the two cancel within a single pass.
+pub(crate) fn until_stable(input: String, pass: impl Fn(String) -> String) -> String {
+    let mut current = input;
+    loop {
+        let next = pass(current.clone());
+        if next == current {
+            return current;
+        }
+        current = next;
+    }
+}
 
 pub(crate) fn build_order_map(string: &str) -> HashMap<char, usize> {
     string

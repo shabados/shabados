@@ -49,7 +49,7 @@ Gurmukhi Unicode has two competing standards for encoding yayya (ਯ) variants:
 
 We support both via the `UnicodeStandard` enum but recommend Sant Lipi. We don't default to either — the caller should make an explicit choice, because the conversion to Unicode Consortium encoding is destructive (open-top yayya variants lose their distinction).
 
-`normalize_unicode` is the foundation. It orders diacritics per Unicode 14.0 (left → top → bottom → right), sorts variation selectors, and composes decomposed vowel sequences. Both `to_ascii` and `transcribe` call it internally before doing their work.
+`normalize_unicode` is the foundation. It orders diacritics per Unicode 14.0 (left → top → bottom → right), sorts variation selectors, and composes decomposed vowel sequences, repeating until nothing changes, so normalizing twice is the same as once. Both `to_ascii` and `transcribe` call it internally before doing their work.
 
 ## The Feature model
 
