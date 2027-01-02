@@ -29,7 +29,34 @@ You can validate the collection data by running `bun run collections:validate`.
 
 We use [Conventional Commits](https://www.conventionalcommits.org/) for commit messages. This helps us generate changelogs + auto-update the database. We use `commitlint` to enforce this as a git hook.
 
-A commit that only moves, merges, or normalises entries in `collections` — no code change alongside it — uses the `data:` type, e.g. `data: merge KJ2 into 2DH`. Code changes to this package still use `feat`/`fix`/`docs`/`chore` as usual.
+A commit that only moves, merges, or normalises entries in `collections` — no code change alongside it — uses the `data:` type, e.g. `data: merge KJ2 into 2DH`. Code changes to this package still use `feat`/`fix`/`docs`/`chore` as usual. Normalising still needs [a citation](#citing-a-data-change).
+
+## Citing a data change
+
+Every data change needs a citation from the source our data links to. That covers Gurbani,
+vishraams, translations, transliterations, glosses, and who an author is or how their name is
+written. There is no exception for an obvious misspelling: the slip may be in the source, and
+only the source can tell us.
+
+1. Find the asset. Each entry in a line names one or more under `assets`, and each has a file
+   in `collections/assets` that says which publication and edition it is. If an entry names
+   several, check every one, or split the entry. If the file doesn't say which edition, that
+   has to be settled first.
+2. Read the page in that same edition. Another edition, even by the same translator, doesn't
+   count, because its wording can differ. Text made from a scan has its own mistakes, so look
+   at the page itself.
+3. Put the citation in the commit message, with the page number, in the
+   [format the README uses](README.md#gurbani-and-panthic-compositions).
+   [This commit](https://github.com/shabados/shabados/commit/1da7d74fc2) is an example. Name
+   the asset's ID in the pull request, so the reviewer can compare the two.
+
+If you can't read that edition, or nothing is linked, leave the data as it is. Say on the
+issue where you looked and what is missing.
+
+Only a change that leaves what the data says alone has nothing to cite: renaming a key, moving
+whole lines between line groups, or merging identical entries. Say in the pull request how you
+know nothing else changed. Attaching a translation to a different line, changing an author or
+normalising text all change what the data says, so they need a citation.
 
 ## Thank you
 

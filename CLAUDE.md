@@ -51,6 +51,9 @@ future. If one seems to block good work, propose a change; don't work around it.
   never correct. A correction implies we can prove the text was wrong, which we
   almost never can. Data changes go through the database's citation-backed review
   ([database/CONTRIBUTING.md](database/CONTRIBUTING.md)), never through code.
+- **Every change to what the data says is backed by a citation** from the same source and
+  edition our data links to. If you can't read it, leave the data as it is
+  ([how to cite](database/CONTRIBUTING.md#citing-a-data-change)).
 - **Never invent rules about Gurbani's structure.** Line order, vishraam placement,
   rahao and block structure, transliteration rules, bani composition: if no doc in
   this repo states the rule, ask. A plausible wrong rule gets built on and is far

@@ -163,6 +163,13 @@ test('a later round is given the whole turn: earlier blockers, threads and conve
   expect(promptFor(ask)).not.toContain('since-last-review.diff')
 })
 
+test('it is always given the commit messages, where a data change is cited', () => {
+  expect(promptFor(ask)).toContain('.review/commits.txt')
+  expect(promptFor({ ...ask, last: posted('aaa', true) })).toContain(
+    '.review/commits.txt',
+  )
+})
+
 test('open threads are always given, because they always count, even after a force push', () => {
   expect(promptFor({ ...ask, threads: openThreads([thread()]) })).toContain(
     '[thread T1] a.ts:2',
