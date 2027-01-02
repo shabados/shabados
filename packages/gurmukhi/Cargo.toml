@@ -29,7 +29,7 @@ crate-type = ["rlib", "cdylib", "staticlib"]
 
 [features]
 # What generates the bindings. Kept out of the library, where it doubled the size of the
-# static libraries the npm package carries, and every Rust user compiled it.
+# static libraries the React Native package carries, and every Rust user compiled it.
 bindgen = ["dep:clap", "uniffi/cli", "dep:uniffi-bindgen-js"]
 
 # WASM ships to browsers — optimize for size over speed
