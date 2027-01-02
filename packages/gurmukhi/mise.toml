@@ -370,7 +370,7 @@ if [ -d bindings/ruby/lib/gurmukhi ]; then ln -sf "../../../../target/release/$l
 
 [tasks."smoke:javascript"]
 description = "Smoke test: JavaScript WASM"
-run = ["bun bindings/javascript/smoke/wasm.ts", "bun bindings/react-native/smoke/same-functions.ts"]
+run = ["bun bindings/javascript/smoke/wasm.ts", "bun bindings/react-native/smoke/same-api.ts"]
 
 [tasks."smoke:react-native"]
 description = "Smoke test: ubrn bindings via Node N-API runtime (no emulator)"

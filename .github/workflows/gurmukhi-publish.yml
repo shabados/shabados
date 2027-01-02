@@ -141,6 +141,7 @@ jobs:
       - run: mise run generate:kotlin
       - run: mise run generate:javascript
       - run: mise run generate:react-native
+      - run: mise run smoke:react-native
       - uses: actions/download-artifact@v8
         with:
           pattern: native-*
