@@ -220,6 +220,8 @@ issue, it waits for a maintainer to make it Ready. We don't just add what was as
 - **Anything public.** Posts and announcements wait for a maintainer's tap at first.
   We widen that as trust builds.
 - **Removing a feature.** An agent may propose it; only we decide.
+- **A new major version of a published package.** An agent asks before
+  [releasing it](#releases).
 
 ## What an agent does without asking
 
@@ -237,8 +239,18 @@ app release.
   pull request is the release, so each one has a version, a changelog and an exact record
   of what is in it.
 - **Packages published to a registry** (`database`, `packages/sant-lipi`, and
-  `packages/gurmukhi`) release when there is something to release. Their
-  release pull requests merge without a person.
+  `packages/gurmukhi`) release when a batch of work is finished. release-please never
+  decides when: merging the release pull request does.
+  - **Bundle what is in flight.** When you finish work on a package, look at its open pull
+    requests and at what has landed since its last release. If any of it is part of
+    something unfinished, leave the release to whoever finishes that. Otherwise merge the
+    release pull request. An urgent fix doesn't wait for the others, as long as what is on
+    `main` is fit to ship. People would rather take one update than five.
+  - **A new major version needs a maintainer's yes**, and so does a preview of one. 1.0.0 is
+    one. It can break what uses the package, and a published version can't be taken back.
+    Ask in your session before merging its release pull request.
+  - **Land a breaking change only when we are ready to release it.** Everything waiting
+    beside it, small fixes included, becomes part of that major version.
 - **Apps release weekly**, by merging their release pull request, and sooner when it helps.
   The new mobile apps join when they are rebuilt, and then go on to the stores. Presenter v2
   won't be released again, so its release pull request stays open and unmerged.

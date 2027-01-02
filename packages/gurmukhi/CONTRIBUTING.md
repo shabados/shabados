@@ -97,7 +97,9 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/), and
 - `feat!:` or `BREAKING CHANGE:` footer → major (1.0.0 → 2.0.0)
 - `chore:`, `ci:`, `docs:`, `refactor:`, `style:`, `test:` → no release
 
-[release-please](https://github.com/googleapis/release-please) keeps a release pull request open with the version and changelog. Merging it tags the release, and [gurmukhi-publish.yml](../../.github/workflows/gurmukhi-publish.yml) builds every package from the tag, tries each on the systems it is for, and waits for a maintainer to approve. Then it publishes to Maven Central, RubyGems, PyPI, npm and crates.io. A published version can't be replaced, only followed by a new one.
+[release-please](https://github.com/googleapis/release-please) keeps a release pull request open with the version and changelog. Merging it tags the release, and [gurmukhi-publish.yml](../../.github/workflows/gurmukhi-publish.yml) builds every package from the tag, tries each on the systems it is for, and publishes them to Maven Central, RubyGems, PyPI, npm and crates.io. A published version can't be replaced, only followed by a new one. [How we work](../../docs/how-we-work.md#releases) says when to merge it, and when a maintainer has to say yes first.
+
+The registries' secrets are in the repository's `registries` environment. Limit it to tags that match `gurmukhi-v*`, so that a workflow on a branch can't read them, and give it no required reviewers.
 
 To see what would be published, run that workflow by hand on any branch: it does everything but the publishing. To build the packages yourself, use the `pack:*` tasks, then `mise run try:packages`.
 
