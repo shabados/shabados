@@ -8,7 +8,7 @@ page = 1390
 assets = ["DSKO"]
 type = "translation"
 language = "en"
-data = "Even if I had taken an oath on Quarn in concealment,"
+data = "Even if I had taken an oath on Quran in concealment,"
 
 [[content]]
 assets = ["RSJD"]

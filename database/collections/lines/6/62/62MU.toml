@@ -8,7 +8,7 @@ page = 1390
 assets = ["DSKO"]
 type = "translation"
 language = "en"
-data = "I have no faith in your oaths on the Quarn,"
+data = "I have no faith in your oaths on the Quran,"
 
 [[content]]
 assets = ["RSJD"]
