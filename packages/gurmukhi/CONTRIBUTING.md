@@ -99,7 +99,17 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/), and
 
 [release-please](https://github.com/googleapis/release-please) keeps a release pull request open with the version and changelog. Merging it tags the release, and [gurmukhi-publish.yml](../../.github/workflows/gurmukhi-publish.yml) builds every package from the tag, tries each on the systems it is for, and publishes them to Maven Central, RubyGems, PyPI, npm and crates.io. A published version can't be replaced, only followed by a new one. [How we work](../../docs/how-we-work.md#releases) says when to merge it, and when a maintainer has to say yes first.
 
-The registries' secrets are in the repository's `registries` environment. Limit it to tags that match `gurmukhi-v*`, so that a workflow on a branch can't read them, and give it no required reviewers.
+### Registries
+
+Every registry but Maven Central trusts our workflow instead of a token ([trusted publishing](https://docs.npmjs.com/trusted-publishers)), so there is nothing to leak or renew. Each is told the same four things: owner `shabados`, repository `shabados`, workflow `gurmukhi-publish.yml`, environment `registries`.
+
+The `registries` environment is in the repository's settings. It is limited to tags that match `gurmukhi-v*`, so that a branch can't publish, and has no required reviewers.
+
+| Registry | Before the first release |
+| --- | --- |
+| PyPI, RubyGems | Add a pending publisher for `gurmukhi`. RubyGems also shows an owner ID: save it as the environment's variable `RUBYGEMS_OWNER_ID`. |
+| npm, crates.io | They only trust a workflow with a package that exists, so a maintainer publishes an empty `0.0.0` by hand first: `gurmukhi` and `react-native-gurmukhi` on npm, `gurmukhi` on crates.io. npm drops the trust if it isn't used within two days, so set it up just before releasing. |
+| Maven Central | It has no trusted publishing. The environment holds `MAVEN_USERNAME` and `MAVEN_PASSWORD` (a user token), and `MAVEN_SIGNING_KEY` and `MAVEN_SIGNING_PASSWORD` (a GPG key). |
 
 To see what would be published, run that workflow by hand on any branch: it does everything but the publishing. To build the packages yourself, use the `pack:*` tasks, then `mise run try:packages`.
 

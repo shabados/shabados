@@ -4,9 +4,13 @@
 # A published version can never be replaced, so:
 # - DRY_RUN=1 publishes nothing. It says what it would publish, and runs the same command
 #   with the tool's own --dry-run, so a wrong argument shows up here and not in a release.
-# - It stops before the first registry if any secret is missing, so a release isn't left half
-#   done.
+# - It stops before the first registry if it can't sign in to one of them, so a release isn't
+#   left half done.
 # - It skips what a registry already has, so a run that failed can be run again.
+#
+# Every registry but Maven Central trusts the workflow itself (trusted publishing), so there
+# is no token to keep. npm and uv sign in by themselves; the workflow signs in to RubyGems and
+# crates.io, and passes their short-lived tokens on.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -14,9 +18,10 @@ version=$(bun scripts/release-version.ts "${TAG:-}")
 
 if [ -z "${DRY_RUN:-}" ]; then
   : "${TAG:?Publishing needs the release tag}"
-  for secret in MAVEN_USERNAME MAVEN_PASSWORD MAVEN_SIGNING_KEY MAVEN_SIGNING_PASSWORD \
-    RUBYGEMS_API_KEY PYPI_TOKEN NPM_TOKEN CARGO_REGISTRY_TOKEN; do
-    [ -n "${!secret:-}" ] || { echo "$secret is not set, so nothing was published" >&2; exit 1; }
+  # GitHub sets the last one when the job may ask for an identity (id-token: write).
+  for needed in MAVEN_USERNAME MAVEN_PASSWORD MAVEN_SIGNING_KEY MAVEN_SIGNING_PASSWORD \
+    GEM_HOST_API_KEY CARGO_REGISTRY_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL; do
+    [ -n "${!needed:-}" ] || { echo "$needed is not set, so nothing was published" >&2; exit 1; }
   done
 fi
 
@@ -51,6 +56,15 @@ publish() {
   fi
 }
 
+npm_packages=(gurmukhi react-native-gurmukhi)
+if [ -z "${DRY_RUN:-}" ]; then
+  # npm can only trust a workflow with a package that exists (CONTRIBUTING.md, Registries).
+  for name in "${npm_packages[@]}"; do
+    package=$(fetch "https://registry.npmjs.org/$name")
+    [ -n "$package" ] || { echo "$name is not on npm yet, so nothing was published" >&2; exit 1; }
+  done
+fi
+
 # Maven Central first: it checks the most, so it is the likeliest to refuse.
 maven() {
   cd bindings/kotlin
@@ -70,22 +84,25 @@ for gem in out/gurmukhi-"$version"-*.gem; do
   platform=${platform#"gurmukhi-$version-"}
   has=$(jq -r --arg v "$version" --arg p "$platform" \
     '.[] | select(.number == $v and .platform == $p) | 1' <<<"${gems:-[]}")
-  GEM_HOST_API_KEY=${RUBYGEMS_API_KEY:-} publish "RubyGems $(basename "$gem")" "$has" gem push "$gem"
+  publish "RubyGems $(basename "$gem")" "$has" gem push "$gem"
 done
 
+# "always" stops with the reason if PyPI doesn't trust this run. A rehearsal isn't trusted.
+trusted=(--trusted-publishing always)
+[ -z "${DRY_RUN:-}" ] || trusted=()
 wheels=$(fetch https://pypi.org/pypi/gurmukhi/json)
 for wheel in out/gurmukhi-"$version"-*.whl; do
   file=$(basename "$wheel")
   has=$(jq -r --arg v "$version" --arg f "$file" \
     '.releases[$v] // [] | .[] | select(.filename == $f) | 1' <<<"${wheels:-{\}}")
-  UV_PUBLISH_TOKEN=${PYPI_TOKEN:-} publish "PyPI $file" "$has" uv publish "$wheel"
+  publish "PyPI $file" "$has" uv publish ${trusted[@]+"${trusted[@]}"} "$wheel"
 done
 
-for name in gurmukhi react-native-gurmukhi; do
+for name in "${npm_packages[@]}"; do
   package=$(fetch "https://registry.npmjs.org/$name")
   has=$(jq -r --arg v "$version" '.versions[$v] // empty | 1' <<<"${package:-{\}}")
   # The ./ matters: npm reads out/name as a repository on GitHub.
-  NODE_AUTH_TOKEN=${NPM_TOKEN:-} publish "npm $name@$version" "$has" \
+  publish "npm $name@$version" "$has" \
     npm publish "./out/$name-$version.tgz" --access public
 done
 

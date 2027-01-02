@@ -7,16 +7,15 @@ import { join } from 'node:path'
 
 const root = join(import.meta.dir, '..')
 const version = (await Bun.$`bun ${root}/scripts/release-version.ts`.text()).trim()
-const secrets = Object.fromEntries(
+const signIns = Object.fromEntries(
   [
     'MAVEN_USERNAME',
     'MAVEN_PASSWORD',
     'MAVEN_SIGNING_KEY',
     'MAVEN_SIGNING_PASSWORD',
-    'RUBYGEMS_API_KEY',
-    'PYPI_TOKEN',
-    'NPM_TOKEN',
+    'GEM_HOST_API_KEY',
     'CARGO_REGISTRY_TOKEN',
+    'ACTIONS_ID_TOKEN_REQUEST_URL',
   ].map((name) => [name, 'not-a-secret']),
 )
 
@@ -59,11 +58,15 @@ else printf 404; fi\n`,
 
 afterAll(() => rmSync(dir, { recursive: true }))
 
-const publish = (env: Record<string, string>, has: string[] = []) => {
+// What npm says about a package that exists, without the version being released.
+const earlier = { 'registry.npmjs.org': JSON.stringify({ versions: { '0.0.0': {} } }) }
+
+const publish = (env: Record<string, string>, has: string[] = [], others: Record<string, string> = earlier) => {
   rmSync(join(dir, 'calls'), { force: true })
   for (const host of Object.keys(published)) {
     rmSync(join(dir, 'registries', host), { force: true })
-    if (has.includes(host)) writeFileSync(join(dir, 'registries', host), published[host])
+    const answer = has.includes(host) ? published[host] : others[host]
+    if (answer) writeFileSync(join(dir, 'registries', host), answer)
   }
   const { exitCode } = Bun.spawnSync(['bash', join(dir, 'scripts/publish.sh')], {
     env: { PATH: `${dir}/bin:${process.env.PATH}`, HOME: process.env.HOME!, ...env },
@@ -72,7 +75,7 @@ const publish = (env: Record<string, string>, has: string[] = []) => {
   return { exitCode, calls: existsSync(calls) ? readFileSync(calls, 'utf8').trim().split('\n') : [] }
 }
 
-const release = { TAG: `gurmukhi-v${version}`, ...secrets }
+const release = { TAG: `gurmukhi-v${version}`, ...signIns }
 
 test('a release goes to every registry', () => {
   expect(publish(release)).toEqual({
@@ -80,7 +83,7 @@ test('a release goes to every registry', () => {
     calls: [
       'gradle publishToMavenCentral',
       `gem push out/${gem}`,
-      `uv publish out/${wheel}`,
+      `uv publish --trusted-publishing always out/${wheel}`,
       `npm publish ./out/gurmukhi-${version}.tgz --access public`,
       `npm publish ./out/react-native-gurmukhi-${version}.tgz --access public`,
       'cargo publish --locked',
@@ -94,15 +97,19 @@ test('a second run publishes only what is missing', () => {
   expect(publish(release, hosts.slice(0, 4))).toEqual({ exitCode: 0, calls: ['cargo publish --locked'] })
 })
 
-test('a dry run publishes nothing, even with every secret set', () => {
+test('a dry run publishes nothing, even when signed in everywhere', () => {
   const { exitCode, calls } = publish({ ...release, DRY_RUN: '1' })
   expect(exitCode).toBe(0)
   expect(calls).toHaveLength(4)
   for (const call of calls) expect(call).toEndWith(' --dry-run')
 })
 
-test.each(Object.keys(secrets))('without %s, nothing is published', (name) => {
+test.each(Object.keys(signIns))('without %s, nothing is published', (name) => {
   expect(publish({ ...release, [name]: '' })).toEqual({ exitCode: 1, calls: [] })
+})
+
+test('before npm has the packages, nothing is published', () => {
+  expect(publish(release, [], {})).toEqual({ exitCode: 1, calls: [] })
 })
 
 test('without a tag, nothing is published', () => {
